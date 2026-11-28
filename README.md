@@ -96,10 +96,13 @@ Developers can also start Craftalina from the source (needs Rust, see "Build by 
    every new version; if an upstream change breaks one, the build stops with a clear message.
 3. **A shorter build:** the build stops once the app is finished. The disk image (`.dmg`) is not
    built by default, because you do not need it to use the app (`CRAFT_DMG=1` builds it). Optionally,
-   the separate command-line tool can be left out too (`CRAFT_SKIP_CLI=1`), which saves a lot of time. The two options are independent of each other.
-   This only happens where the app's build script allows it; otherwise it is built as usual. In
-   Craftalina these are the two checkboxes below the app list ("Also build the disk image" is off,
-   "Faster build: leave out the command-line tool, if possible" is on).
+   the command-line tool can be left out too (`CRAFT_SKIP_CLI=1`), which saves a lot of time. The two
+   options are independent of each other. Some apps (AniCraft, DesignCraft, PhotoCraft, SolidCraft)
+   also ship the command-line tool inside the app; there it is only used to connect AI assistants
+   (MCP), so the app works without it. Where an app's build script does not allow leaving it out
+   (for example Craft Anything, whose coding agents use it), it is built as usual. In Craftalina these
+   are the two checkboxes below the app list ("Also build the disk image" is off, "Faster build: leave
+   out the command-line tool, if possible" is on). After a build, the time it took is shown.
 
 ## Status
 

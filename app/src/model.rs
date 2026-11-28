@@ -105,6 +105,8 @@ pub struct ResultState {
     pub cleaned_kb: Option<u64>,
     pub kept: bool,
     pub error: Option<String>,
+    /// How long the build took, from the click on "Build".
+    pub took: Duration,
 }
 
 impl ResultState {
@@ -143,6 +145,19 @@ pub fn format_duration(d: Duration) -> String {
     }
 }
 
+/// "24 min 10 s" / "1 h 02 min 03 s" for the time a build took.
+pub fn format_took(d: Duration) -> String {
+    let s = d.as_secs();
+    let (h, m, sec) = (s / 3600, (s % 3600) / 60, s % 60);
+    if h > 0 {
+        format!("{h} h {m:02} min {sec:02} s")
+    } else if m > 0 {
+        format!("{m} min {sec:02} s")
+    } else {
+        format!("{sec} s")
+    }
+}
+
 /// Sizes in KB (as `du -sk` reports them) as "812 MB" / "3.4 GB"; `comma` for German.
 pub fn format_size(kb: u64, comma: bool) -> String {
     let out = if kb >= 1_048_576 {
@@ -160,6 +175,13 @@ pub fn format_size(kb: u64, comma: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn took_format() {
+        assert_eq!(format_took(Duration::from_secs(7)), "7 s");
+        assert_eq!(format_took(Duration::from_secs(1450)), "24 min 10 s");
+        assert_eq!(format_took(Duration::from_secs(3723)), "1 h 02 min 03 s");
+    }
 
     #[test]
     fn build_success_sequence() {

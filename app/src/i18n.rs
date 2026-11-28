@@ -58,6 +58,7 @@ pub enum K {
     InstallLocation,
     OptDmg,
     OptSkipCli,
+    OptSkipCliNote,
     LocApplications,
     LocNextTo,
     LocChoose,
@@ -156,6 +157,11 @@ pub fn t(l: Lang, k: K) -> &'static str {
             l,
             "Faster build: leave out the command-line tool, if possible",
             "Schneller bauen: Kommandozeilen-Tool weglassen, wenn möglich",
+        ),
+        K::OptSkipCliNote => p(
+            l,
+            "Some apps then lose their AI assistant connection (MCP), which hardly runs on macOS 10.15 anyway.",
+            "Bei manchen Apps fehlt dann die KI-Assistent-Anbindung (MCP), die unter macOS 10.15 ohnehin kaum läuft.",
         ),
         K::LocApplications => p(l, "Applications", "Programme"),
         K::LocNextTo => p(l, "Next to Craftalina", "Neben Craftalina"),
@@ -272,6 +278,13 @@ pub fn building_title(l: Lang, app: &str) -> String {
     match l {
         Lang::En => format!("Building {app}"),
         Lang::De => format!("{app} wird gebaut"),
+    }
+}
+
+pub fn build_time(l: Lang, time: &str) -> String {
+    match l {
+        Lang::En => format!("Build time: {time}"),
+        Lang::De => format!("Bauzeit: {time}"),
     }
 }
 

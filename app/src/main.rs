@@ -11,7 +11,7 @@ mod settings;
 mod updates;
 
 use backend::{parse_marker, Event, PidHandle, TaskKind};
-use model::{format_duration, format_size, Busy, BuildState, ResultState, Status};
+use model::{format_duration, format_size, format_took, Busy, BuildState, ResultState, Status};
 use eframe::egui::{self, Align, Color32, Layout, RichText, Shape, Stroke};
 use i18n::{app_description, installed_status, t, Lang, K};
 use std::collections::HashMap;
@@ -478,7 +478,10 @@ impl Builder {
             Status::Succeeded => {
                 let app = b.app.clone();
                 let path = b.done_path.clone().unwrap_or_default();
-                self.result = Some(ResultState::new(&app, &path));
+                let took = b.elapsed();
+                let mut r = ResultState::new(&app, &path);
+                r.took = took;
+                self.result = Some(r);
                 self.start(TaskKind::Info, &["--machine", "--info", &app]);
                 self.screen = Screen::Done;
             }
@@ -869,6 +872,7 @@ impl Builder {
             ui.label(t(l, K::NotAnApp));
             return;
         }
+        ui.label(RichText::new(i18n::build_time(l, &format_took(r.took))).weak());
         ui.add(egui::Label::new(RichText::new(t(l, K::UpdateNote)).color(GREEN)).wrap());
         ui.add_space(4.0);
         // After "delete" the finished app in the build folder is gone as well.
@@ -992,10 +996,9 @@ impl eframe::App for Builder {
                 ui.add_space(6.0);
                 if matches!(self.screen, Screen::Select) {
                     let mut opts = self.settings.clone();
-                    ui.horizontal(|ui| {
-                        ui.checkbox(&mut opts.dmg, t(l, K::OptDmg));
-                        ui.checkbox(&mut opts.skip_cli, t(l, K::OptSkipCli));
-                    });
+                    ui.checkbox(&mut opts.dmg, t(l, K::OptDmg));
+                    ui.checkbox(&mut opts.skip_cli, t(l, K::OptSkipCli));
+                    ui.add(egui::Label::new(RichText::new(t(l, K::OptSkipCliNote)).weak().small()).wrap());
                     if opts != self.settings {
                         self.settings = opts;
                         settings::save(&self.settings);

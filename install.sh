@@ -458,8 +458,10 @@ action_clean() { # action_clean <app>
 # Makes the build shorter, with two independent options. By default the build script stops once the
 # .app is assembled and signed: no disk image (some apps need a newer Python for it). CRAFT_DMG=1
 # builds the disk image. CRAFT_SKIP_CLI=1 leaves out the command-line tool, a second program the same
-# script compiles, but only where it can be done safely. Every change is made only when the script
-# looks as expected; otherwise it stays as it is.
+# script compiles (some apps also copy it into the .app: only its AI assistant connection, MCP, uses
+# it there). Every change is made only when the script looks as expected and is still valid shell
+# afterwards; otherwise it stays as it is.
+TRIM_MARK='exit 0 # craftalina-trim'
 trim_package_script() { # trim_package_script <package.sh>
   local f="$1" tmp="$1.craft-trim" marker what
   if [ "${CRAFT_DMG:-0}" != 1 ]; then
@@ -474,15 +476,27 @@ trim_package_script() { # trim_package_script <package.sh>
     else warn "package.sh has no separate command-line tool step; it is built too."; fi
     return 0
   fi
-  awk -v m="$marker" -v w="$what" '$0 ~ m && !done { print "echo \"==> skipping " w "\""; print "echo \"==> done\""; print "exit 0"; done=1 } { print }' "$f" > "$tmp" && cat "$tmp" > "$f" && rm -f "$tmp"
+  awk -v m="$marker" -v w="$what" -v x="$TRIM_MARK" '$0 ~ m && !done { print "echo \"==> skipping " w "\""; print "echo \"==> done\""; print x; done=1 } { print }' "$f" > "$tmp" && cat "$tmp" > "$f" && rm -f "$tmp"
   if [ "${CRAFT_DMG:-0}" != 1 ]; then say "Skipping the disk image (CRAFT_DMG=1 builds it)"; fi
   if [ "${CRAFT_SKIP_CLI:-0}" != 1 ]; then return 0; fi
-  # The command-line tool: leave it out of the cargo build and of the list of programs to join.
-  if grep -Eq ' -p [A-Za-z0-9_-]+-cli' "$f" && grep -Eq '^ *for bin in .* [A-Za-z0-9_-]+-cli; do' "$f"; then
-    sed -E -e 's/ -p [A-Za-z0-9_-]+-cli//' -e 's/^( *for bin in .*) [A-Za-z0-9_-]+-cli; do/\1; do/' "$f" > "$tmp"
-    # Accept it only when nothing before the new end of the script uses the tool any more.
-    if ! grep -Eq ' -p [A-Za-z0-9_-]+-cli' "$tmp" && ! grep -Eq ' [A-Za-z0-9_-]+-cli; do' "$tmp" \
-       && ! awk '/^exit 0$/ { exit } { print }' "$tmp" | grep -Eq '/[A-Za-z0-9_-]+-cli["[:space:]]'; then
+  # The command-line tool: out of the cargo build, out of the list of programs to join, and out of the
+  # lines that copy, strip, sign or test it. All of it only in the part of the script that still runs.
+  local name='[A-Za-z0-9_-]+-cli'
+  if grep -Eq " -p $name" "$f"; then
+    sed -E \
+      -e "1,/^$TRIM_MARK\$/{" \
+      -e "s/ -p $name//" \
+      -e "s/ --features $name\\/[A-Za-z0-9_-]+//g" \
+      -e "s/,$name\\/[A-Za-z0-9_-]+//g" \
+      -e "s/$name\\/[A-Za-z0-9_-]+,//g" \
+      -e "/^[[:space:]]*for bin in .*; do/ s/ $name([ ;])/\\1/g" \
+      -e "/^[[:space:]]*(cp|sign|sign_code|strip|codesign|test)[[:space:]].*$name/d" \
+      -e "/^[[:space:]]*\"[^\"]*\\/$name\" --version/d" \
+      -e "}" "$f" > "$tmp"
+    # Accept it only when the result is valid shell and the running part no longer mentions the tool
+    # (comments and the name of the zip file do not count).
+    if bash -n "$tmp" 2>/dev/null \
+       && ! awk -v x="$TRIM_MARK" '$0 == x { exit } { print }' "$tmp" | grep -Ev '^[[:space:]]*#|CLI_ZIP=' | grep -Eq "$name"; then
       cat "$tmp" > "$f"
       say "Leaving out the command-line tool"
     else
@@ -494,7 +508,16 @@ trim_package_script() { # trim_package_script <package.sh>
   fi
 }
 
+# "24 min 10 s" for the time a build took.
+fmt_secs() { # fmt_secs <seconds>
+  local t="$1"
+  if [ "$t" -ge 3600 ]; then printf '%d h %02d min %02d s' $((t / 3600)) $((t % 3600 / 60)) $((t % 60))
+  elif [ "$t" -ge 60 ]; then printf '%d min %02d s' $((t / 60)) $((t % 60))
+  else printf '%d s' "$t"; fi
+}
+
 do_build() {
+  local started=$SECONDS
   if [ "$(uname -m)" != "x86_64" ]; then
     warn "This Mac is not an Intel Mac. The apps already run on Apple silicon with macOS 11 or newer."
     if [ "$MACHINE" != 1 ]; then ask "Build an Intel version anyway?" || exit 0; fi
@@ -639,6 +662,7 @@ do_build() {
   DMG="$(find "$APPDIR" -maxdepth 4 -name '*-macos-x86_64.dmg' 2>/dev/null | head -n 1 || true)"
   BUNDLE="$(ls -d "$OUT"/*.app 2>/dev/null | head -n 1 || true)"
   say "Done"
+  echo "Build time: $(fmt_secs $((SECONDS - started)))"
   echo "App folder: $OUT"
   if [ -n "$DMG" ]; then echo "Disk image: $DMG"; fi
   if [ "$MACHINE" = 1 ]; then
