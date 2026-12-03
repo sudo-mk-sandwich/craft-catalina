@@ -4,7 +4,7 @@
 #   bash app/packaging/make-app.sh <binary> <version> <output-dir>
 #
 # The app gets: the binary, install.sh and patches/ of this repository (as an offline fallback; the
-# running app downloads the newest ones), an icon made from packaging/icon-1024.png, an Info.plist
+# running app downloads the newest ones), the text of the About window, an icon made from packaging/icon-1024.png, an Info.plist
 # for macOS 10.15 and an ad-hoc signature. Needs macOS (sips, iconutil, codesign). Set
 # ALLOW_NO_ICON=1 to skip the icon and signature on other systems (layout checks only).
 set -euo pipefail
@@ -27,6 +27,8 @@ cp "$BIN" "$APP/Contents/MacOS/craftalina"
 chmod 755 "$APP/Contents/MacOS/craftalina"
 cp "$REPO/install.sh" "$APP/Contents/Resources/install.sh"
 cp -R "$REPO/patches" "$APP/Contents/Resources/patches"
+# Shown by the standard "About Craftalina" window of macOS, links in it can be clicked.
+cp "$HERE/Credits.html" "$APP/Contents/Resources/Credits.html"
 
 ICON_KEY=""
 if command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1; then
@@ -59,6 +61,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>10.15</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>Unofficial community tool.</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   $ICON_KEY
 </dict>

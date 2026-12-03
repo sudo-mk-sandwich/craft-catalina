@@ -479,6 +479,11 @@ impl Builder {
                 let app = b.app.clone();
                 let path = b.done_path.clone().unwrap_or_default();
                 let took = b.elapsed();
+                // Remember it for the next build of this app (a few seconds is no real build).
+                if took.as_secs() >= 5 {
+                    self.settings.last_builds.insert(app.clone(), took.as_secs());
+                    settings::save(&self.settings);
+                }
                 let mut r = ResultState::new(&app, &path);
                 r.took = took;
                 self.result = Some(r);
@@ -773,9 +778,20 @@ impl Builder {
         ui.separator();
         ui.label(RichText::new(i18n::building_title(l, &b.app)).heading());
         ui.label(i18n::elapsed(l, &format_duration(b.elapsed())));
+        if let Some(secs) = self.settings.last_builds.get(&b.app) {
+            ui.label(RichText::new(i18n::last_build_took(l, &format_took(Duration::from_secs(*secs)))).weak());
+        }
         ui.label(RichText::new(t(l, K::WaitHint)).weak());
         ui.add_space(8.0);
         let running = b.status == Status::Running;
+        if let (true, Some((n, total)), Some(pct)) = (running, b.progress, b.percent()) {
+            ui.add(
+                egui::ProgressBar::new(pct as f32 / 100.0)
+                    .text(i18n::progress_text(l, n.min(total), total, pct))
+                    .desired_width(ui.available_width().min(520.0)),
+            );
+            ui.add_space(6.0);
+        }
         let last = b.steps.len().saturating_sub(1);
         for (i, step) in b.steps.iter().enumerate() {
             ui.horizontal(|ui| {

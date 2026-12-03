@@ -281,6 +281,20 @@ pub fn building_title(l: Lang, app: &str) -> String {
     }
 }
 
+pub fn progress_text(l: Lang, n: u32, total: u32, percent: u32) -> String {
+    match l {
+        Lang::En => format!("{n} / {total} parts ({percent} %)"),
+        Lang::De => format!("{n} / {total} Teile ({percent} %)"),
+    }
+}
+
+pub fn last_build_took(l: Lang, time: &str) -> String {
+    match l {
+        Lang::En => format!("The last build of this app took {time}."),
+        Lang::De => format!("Der letzte Build dieser App dauerte {time}."),
+    }
+}
+
 pub fn build_time(l: Lang, time: &str) -> String {
     match l {
         Lang::En => format!("Build time: {time}"),

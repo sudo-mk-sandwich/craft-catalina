@@ -1,6 +1,7 @@
 //! Where the apps are installed: the standard Applications folder, the folder Craftalina itself
 //! sits in, or a folder the user picks. The choice is kept in a small file between starts.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -19,12 +20,14 @@ pub struct Settings {
     pub dmg: bool,
     /// Leave out the command-line tool where the app's build allows it (faster).
     pub skip_cli: bool,
+    /// How long the last successful build of each app took, in seconds.
+    pub last_builds: BTreeMap<String, u64>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         // Always start with Applications, wherever Craftalina itself was unpacked.
-        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true }
+        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, last_builds: BTreeMap::new() }
     }
 }
 
@@ -44,7 +47,13 @@ impl Settings {
                 "custom" => s.custom = v.trim().to_string(),
                 "dmg" => s.dmg = v.trim() == "1",
                 "skip_cli" => s.skip_cli = v.trim() != "0",
-                _ => {}
+                k => {
+                    if let (Some(app), Ok(secs)) = (k.strip_prefix("last."), v.trim().parse::<u64>()) {
+                        if !app.is_empty() && secs > 0 {
+                            s.last_builds.insert(app.to_string(), secs);
+                        }
+                    }
+                }
             }
         }
         if s.location == Location::Custom && s.custom.is_empty() {
@@ -59,12 +68,16 @@ impl Settings {
             Location::NextToApp => "next",
             Location::Custom => "custom",
         };
-        format!(
+        let mut out = format!(
             "location={loc}\ncustom={}\ndmg={}\nskip_cli={}\n",
             self.custom,
             u8::from(self.dmg),
             u8::from(self.skip_cli)
-        )
+        );
+        for (app, secs) in &self.last_builds {
+            out.push_str(&format!("last.{app}={secs}\n"));
+        }
+        out
     }
 
     /// The folder for CRAFT_INSTALL_DIR, or None for the standard Applications folder.
@@ -178,11 +191,19 @@ mod tests {
     }
 
     #[test]
+    fn last_build_times() {
+        let s = Settings::parse("last.deckcraft=998\nlast.bad=x\nlast.zero=0\nlast.=5\n");
+        assert_eq!(s.last_builds.len(), 1);
+        assert_eq!(s.last_builds["deckcraft"], 998);
+        assert!(s.serialize().contains("last.deckcraft=998\n"));
+    }
+
+    #[test]
     fn roundtrip() {
         for s in [
-            Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true },
-            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false },
-            Settings { location: Location::Custom, custom: "/Users/a b/ArtCraft".into(), dmg: false, skip_cli: false },
+            Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, ..Settings::default() },
+            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false, last_builds: BTreeMap::from([("deckcraft".to_string(), 998)]) },
+            Settings { location: Location::Custom, custom: "/Users/a b/ArtCraft".into(), dmg: false, skip_cli: false, ..Settings::default() },
         ] {
             assert_eq!(Settings::parse(&s.serialize()), s);
         }

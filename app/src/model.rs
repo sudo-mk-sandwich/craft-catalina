@@ -28,6 +28,8 @@ pub struct BuildState {
     pub started: Instant,
     pub ended: Option<Instant>,
     pub pid: Option<PidHandle>,
+    /// Cargo's progress: finished parts and total parts (the total can still grow a little).
+    pub progress: Option<(u32, u32)>,
 }
 
 impl BuildState {
@@ -45,12 +47,32 @@ impl BuildState {
             started: Instant::now(),
             ended: None,
             pid: None,
+            progress: None,
         }
+    }
+
+    /// The share of finished parts in percent (0 to 100), when cargo reported a progress.
+    pub fn percent(&self) -> Option<u32> {
+        let (n, total) = self.progress?;
+        if total == 0 {
+            return None;
+        }
+        Some((u64::from(n.min(total)) * 100 / u64::from(total)) as u32)
     }
 
     pub fn apply_line(&mut self, line: &str) {
         match parse_marker(line) {
-            Some(("STEP", rest)) => self.steps.push(rest.to_string()),
+            Some(("STEP", rest)) => {
+                // A new step of install.sh: the compile progress belongs to the step before.
+                self.progress = None;
+                self.steps.push(rest.to_string())
+            }
+            Some(("PROGRESS", rest)) => {
+                let mut it = rest.split_whitespace().map(|x| x.parse::<u32>());
+                if let (Some(Ok(n)), Some(Ok(total))) = (it.next(), it.next()) {
+                    self.progress = Some((n, total));
+                }
+            }
             Some(("ERROR", rest)) => self.error = Some(rest.to_string()),
             Some(("KIND", rest)) => self.kind = Some(rest.to_string()),
             Some(("LOG", rest)) => self.log_path = Some(rest.to_string()),
@@ -194,6 +216,25 @@ mod tests {
         assert_eq!(b.steps, vec!["App: wordcraft", "Building", "Done"]);
         assert_eq!(b.last_log_line(), "Compiling bar");
         assert_eq!(b.done_path.as_deref(), Some("/x/WordCraft.app"));
+    }
+
+    #[test]
+    fn progress_lines() {
+        let mut b = BuildState::new("x");
+        assert_eq!(b.percent(), None);
+        b.apply_line("@@STEP Building");
+        b.apply_line("@@PROGRESS 241 463");
+        assert_eq!(b.progress, Some((241, 463)));
+        assert_eq!(b.percent(), Some(52));
+        // The total may grow, and the share is never above 100.
+        b.apply_line("@@PROGRESS 470 463");
+        assert_eq!(b.percent(), Some(100));
+        b.apply_line("@@PROGRESS x y");
+        assert_eq!(b.progress, Some((470, 463)));
+        // The progress is not shown for the next step of install.sh, and is not part of the log.
+        assert!(b.log.is_empty());
+        b.apply_line("@@STEP Copying");
+        assert_eq!(b.progress, None);
     }
 
     #[test]

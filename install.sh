@@ -508,6 +508,22 @@ trim_package_script() { # trim_package_script <package.sh>
   fi
 }
 
+# Reads the build output line by line: cargo's progress lines become "@@PROGRESS n total" on stderr
+# (only when n changes) and are dropped; everything else passes through unchanged.
+progress_filter() {
+  awk '{
+    line = $0
+    gsub(/\033\[[0-9;]*[A-Za-z]/, "", line)
+    if (line ~ /^ *Building \[[^]]*\] *[0-9]+\/[0-9]+/) {
+      sub(/^ *Building \[[^]]*\] */, "", line)
+      split(line, a, /[\/:]/)
+      if (a[1] != last) { last = a[1]; printf "@@PROGRESS %s %s\n", a[1], a[2] > "/dev/stderr"; fflush("/dev/stderr") }
+      next
+    }
+    print $0; fflush()
+  }'
+}
+
 # "24 min 10 s" for the time a build took.
 fmt_secs() { # fmt_secs <seconds>
   local t="$1"
@@ -644,7 +660,14 @@ do_build() {
   # The output is also kept in a log file to tell a failed disk image from a failed build.
   LOG="$WORK/last-build-$APP.log"
   set +e
-  CRAFT_I18N_DIR="$WORK/craft-i18n" bash ./packaging/macos/package.sh --arch x86_64 2>&1 | tee "$LOG"
+  if [ "$MACHINE" = 1 ]; then
+    # Cargo can print its progress bar ("Building [===>   ] 241/463: name") even into a pipe. It is
+    # turned into "@@PROGRESS 241 463" lines for Craftalina (on stderr, so the log stays clean).
+    CARGO_TERM_PROGRESS_WHEN=always CARGO_TERM_PROGRESS_WIDTH=100 CRAFT_I18N_DIR="$WORK/craft-i18n" \
+      bash ./packaging/macos/package.sh --arch x86_64 2>&1 | tr '\r' '\n' | progress_filter | tee "$LOG"
+  else
+    CRAFT_I18N_DIR="$WORK/craft-i18n" bash ./packaging/macos/package.sh --arch x86_64 2>&1 | tee "$LOG"
+  fi
   BUILD_RC="${PIPESTATUS[0]}"
   set -e
   if [ "$BUILD_RC" -ne 0 ]; then
