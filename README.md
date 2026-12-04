@@ -131,7 +131,7 @@ report test results as an issue.
 | SolidCraft | none (built from tangency-labs/solidcraft; see note below) | basic tests |
 | SoundCraft | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
 | TextureCraft | none | basic tests; double-click issue (see below) |
-| VectorCraft | none | basic tests |
+| VectorCraft | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | builds; the screen color picker is not tested yet |
 | WordCraft | none | basic tests |
 
 **Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft and MaterialCraft the app
