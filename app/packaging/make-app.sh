@@ -61,7 +61,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>LSMinimumSystemVersion</key><string>10.15</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSHumanReadableCopyright</key><string>Unofficial community tool.</string>
+  <key>NSHumanReadableCopyright</key><string>An unofficial community tool, not affiliated with the makers of the apps.</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
   $ICON_KEY
 </dict>

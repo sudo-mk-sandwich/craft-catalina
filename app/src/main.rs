@@ -784,14 +784,6 @@ impl Builder {
         ui.label(RichText::new(t(l, K::WaitHint)).weak());
         ui.add_space(8.0);
         let running = b.status == Status::Running;
-        if let (true, Some((n, total)), Some(pct)) = (running, b.progress, b.percent()) {
-            ui.add(
-                egui::ProgressBar::new(pct as f32 / 100.0)
-                    .text(i18n::progress_text(l, n.min(total), total, pct))
-                    .desired_width(ui.available_width().min(520.0)),
-            );
-            ui.add_space(6.0);
-        }
         let last = b.steps.len().saturating_sub(1);
         for (i, step) in b.steps.iter().enumerate() {
             ui.horizontal(|ui| {
@@ -802,6 +794,15 @@ impl Builder {
                 }
                 ui.label(step);
             });
+        }
+        if let (true, Some((n, total)), Some(pct)) = (running, b.progress, b.percent()) {
+            ui.add_space(4.0);
+            ui.add(
+                egui::ProgressBar::new(pct as f32 / 100.0)
+                    .text(i18n::progress_text(l, n.min(total), total, pct))
+                    .desired_width(ui.available_width().min(520.0)),
+            );
+            ui.add_space(6.0);
         }
         if running {
             let line: String = b.last_log_line().chars().take(110).collect();
