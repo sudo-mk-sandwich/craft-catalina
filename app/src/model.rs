@@ -38,6 +38,10 @@ pub struct BuildState {
     pub fetch_rounds: u32,
     /// The preparation share shown so far (see prep_fraction).
     pub prep_shown: f32,
+    /// The build is frozen (paused). The time of the pause does not count.
+    pub paused: bool,
+    pause_started: Option<Instant>,
+    paused_total: Duration,
 }
 
 /// Steps install.sh normally has before the compile step (tools, Rust, clone, patches, ...).
@@ -63,6 +67,9 @@ impl BuildState {
             fetch: None,
             fetch_rounds: 0,
             prep_shown: 0.0,
+            paused: false,
+            pause_started: None,
+            paused_total: Duration::ZERO,
         }
     }
 
@@ -158,8 +165,31 @@ impl BuildState {
         };
     }
 
+    /// The time the build has run, without the time it was paused.
     pub fn elapsed(&self) -> Duration {
-        self.ended.unwrap_or_else(Instant::now).duration_since(self.started)
+        let now = self.ended.or(self.pause_started).unwrap_or_else(Instant::now);
+        now.duration_since(self.started).saturating_sub(self.paused_total)
+    }
+
+    /// Pausing is offered while compiling (not while cloning or downloading: connections would time out).
+    pub fn can_pause(&self) -> bool {
+        self.status == Status::Running && !self.paused && self.progress.is_some()
+    }
+
+    pub fn pause(&mut self) {
+        if self.can_pause() {
+            self.paused = true;
+            self.pause_started = Some(Instant::now());
+        }
+    }
+
+    pub fn resume(&mut self) {
+        if self.paused {
+            if let Some(t) = self.pause_started.take() {
+                self.paused_total += t.elapsed();
+            }
+            self.paused = false;
+        }
     }
 
     pub fn last_log_line(&self) -> &str {
@@ -275,6 +305,26 @@ mod tests {
         assert_eq!(b.steps, vec!["App: wordcraft", "Building", "Done"]);
         assert_eq!(b.last_log_line(), "Compiling bar");
         assert_eq!(b.done_path.as_deref(), Some("/x/WordCraft.app"));
+    }
+
+    #[test]
+    fn pausing_only_while_compiling_and_the_time_stands_still() {
+        let mut b = BuildState::new("x");
+        b.apply_line("@@STEP Cloning");
+        b.pause();
+        assert!(!b.paused, "no pause before compiling");
+        b.apply_line("@@PROGRESS 5 100");
+        assert!(b.can_pause());
+        b.pause();
+        assert!(b.paused && !b.can_pause());
+        let t1 = b.elapsed();
+        std::thread::sleep(Duration::from_millis(60));
+        assert_eq!(b.elapsed(), t1, "the time of a paused build does not run");
+        b.resume();
+        assert!(!b.paused);
+        std::thread::sleep(Duration::from_millis(30));
+        let t2 = b.elapsed();
+        assert!(t2 > t1 && t2 < t1 + Duration::from_millis(55), "{t1:?} {t2:?}");
     }
 
     #[test]

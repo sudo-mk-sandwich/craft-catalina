@@ -30,6 +30,8 @@
 #   CRAFT_APPLICATIONS_DIR  where --copy puts the app (default /Applications)
 #   CRAFT_DMG         set to 1 to also build the disk image (.dmg); by default the build stops once the app is
 #                     finished (assembled and signed), which is faster
+#   CRAFT_PRIORITY    set to background to run the build with a lower priority (nice), so the Mac stays usable
+#                     while it builds; the build takes longer then
 #   CRAFT_SKIP_CLI    set to 1 to leave out the command-line tool of an app, where the app's script allows it
 #                     (faster; works together with CRAFT_DMG=1)
 #   CRAFT_INSTALL_DIR       an extra folder: installed apps are looked for here first, and an app that is
@@ -551,6 +553,12 @@ progress_filter() {
   '
 }
 
+# Runs a program with bash; with CRAFT_PRIORITY=background at a lower priority (everything it starts
+# inherits it: cargo, the compilers, the linker). Only the build uses it, not the downloads before.
+run_build() {
+  if [ "${CRAFT_PRIORITY:-}" = background ]; then nice -n 15 bash "$@"; else bash "$@"; fi
+}
+
 # "24 min 10 s" for the time a build took.
 fmt_secs() { # fmt_secs <seconds>
   local t="$1"
@@ -692,9 +700,9 @@ do_build() {
     # Cargo can print its progress bars ("Building [===>   ] 241/463: name", "Fetch [==>  ] 12%") even
     # into a pipe. The filter turns them into markers for Craftalina and keeps them out of the log.
     CARGO_TERM_PROGRESS_WHEN=always CARGO_TERM_PROGRESS_WIDTH=100 CRAFT_I18N_DIR="$WORK/craft-i18n" \
-      bash ./packaging/macos/package.sh --arch x86_64 2>&1 | progress_filter | tee "$LOG"
+      run_build ./packaging/macos/package.sh --arch x86_64 2>&1 | progress_filter | tee "$LOG"
   else
-    CRAFT_I18N_DIR="$WORK/craft-i18n" bash ./packaging/macos/package.sh --arch x86_64 2>&1 | tee "$LOG"
+    CRAFT_I18N_DIR="$WORK/craft-i18n" run_build ./packaging/macos/package.sh --arch x86_64 2>&1 | tee "$LOG"
   fi
   BUILD_RC="${PIPESTATUS[0]}"
   set -e

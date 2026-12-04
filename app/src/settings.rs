@@ -11,6 +11,24 @@ pub enum Location {
     Custom,
 }
 
+/// How hard the build may use the Mac.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum Priority {
+    #[default]
+    Standard,
+    /// A lower priority (nice), so the Mac stays usable while it builds.
+    Background,
+}
+
+impl Priority {
+    pub fn env_value(self) -> &'static str {
+        match self {
+            Priority::Standard => "standard",
+            Priority::Background => "background",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub location: Location,
@@ -22,12 +40,13 @@ pub struct Settings {
     pub skip_cli: bool,
     /// How long the last successful build of each app took, in seconds.
     pub last_builds: BTreeMap<String, u64>,
+    pub priority: Priority,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         // Always start with Applications, wherever Craftalina itself was unpacked.
-        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, last_builds: BTreeMap::new() }
+        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, last_builds: BTreeMap::new(), priority: Priority::Standard }
     }
 }
 
@@ -47,6 +66,9 @@ impl Settings {
                 "custom" => s.custom = v.trim().to_string(),
                 "dmg" => s.dmg = v.trim() == "1",
                 "skip_cli" => s.skip_cli = v.trim() != "0",
+                "priority" => {
+                    s.priority = if v.trim() == "background" { Priority::Background } else { Priority::Standard }
+                }
                 k => {
                     if let (Some(app), Ok(secs)) = (k.strip_prefix("last."), v.trim().parse::<u64>()) {
                         if !app.is_empty() && secs > 0 {
@@ -74,6 +96,7 @@ impl Settings {
             u8::from(self.dmg),
             u8::from(self.skip_cli)
         );
+        out.push_str(&format!("priority={}\n", self.priority.env_value()));
         for (app, secs) in &self.last_builds {
             out.push_str(&format!("last.{app}={secs}\n"));
         }
@@ -191,6 +214,16 @@ mod tests {
     }
 
     #[test]
+    fn priority_setting() {
+        assert_eq!(Settings::default().priority, Priority::Standard);
+        assert_eq!(Settings::parse("location=applications\n").priority, Priority::Standard);
+        let s = Settings::parse("priority=background\n");
+        assert_eq!(s.priority, Priority::Background);
+        assert!(s.serialize().contains("priority=background\n"));
+        assert_eq!(Settings::parse("priority=whatever\n").priority, Priority::Standard);
+    }
+
+    #[test]
     fn last_build_times() {
         let s = Settings::parse("last.deckcraft=998\nlast.bad=x\nlast.zero=0\nlast.=5\n");
         assert_eq!(s.last_builds.len(), 1);
@@ -202,7 +235,7 @@ mod tests {
     fn roundtrip() {
         for s in [
             Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, ..Settings::default() },
-            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false, last_builds: BTreeMap::from([("deckcraft".to_string(), 998)]) },
+            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false, priority: Priority::Standard, last_builds: BTreeMap::from([("deckcraft".to_string(), 998)]) },
             Settings { location: Location::Custom, custom: "/Users/a b/ArtCraft".into(), dmg: false, skip_cli: false, ..Settings::default() },
         ] {
             assert_eq!(Settings::parse(&s.serialize()), s);

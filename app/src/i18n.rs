@@ -78,6 +78,18 @@ pub enum K {
     LastLine,
     Cancel,
     Cancelling,
+    Pause,
+    Resume,
+    PausedNote,
+    SleepAfter,
+    SleepCancel,
+    CloseTitle,
+    CloseText,
+    CloseKeep,
+    CloseQuit,
+    PriorityLabel,
+    PriorityStandard,
+    PriorityBackground,
     ShowLog,
     WaitHint,
     BuildFailedTitle,
@@ -194,6 +206,30 @@ pub fn t(l: Lang, k: K) -> &'static str {
         K::LastLine => p(l, "Last message", "Letzte Meldung"),
         K::Cancel => p(l, "Cancel build", "Bau abbrechen"),
         K::Cancelling => p(l, "Stopping ...", "Breche ab ..."),
+        K::Pause => p(l, "Pause", "Pause"),
+        K::Resume => p(l, "Resume", "Fortsetzen"),
+        K::PausedNote => p(
+            l,
+            "Paused. The build is frozen and the Mac may go to sleep. Press Resume to go on.",
+            "Pausiert. Der Build ist eingefroren und der Mac darf schlafen. Mit Fortsetzen geht es weiter.",
+        ),
+        K::SleepAfter => p(l, "Put the Mac to sleep when the build is finished", "Mac nach dem Bau in den Ruhezustand schicken"),
+        K::SleepCancel => p(l, "Don't sleep", "Nicht schlafen"),
+        K::CloseTitle => p(l, "Quit Craftalina?", "Craftalina beenden?"),
+        K::CloseText => p(
+            l,
+            "A build is still running. If you quit now, the build is stopped.",
+            "Ein Build läuft noch. Wenn du jetzt beendest, wird der Build abgebrochen.",
+        ),
+        K::CloseKeep => p(l, "Keep building", "Weiter bauen"),
+        K::CloseQuit => p(l, "Stop the build and quit", "Build abbrechen und beenden"),
+        K::PriorityLabel => p(l, "Build priority:", "Build-Priorität:"),
+        K::PriorityStandard => p(l, "Standard", "Standard"),
+        K::PriorityBackground => p(
+            l,
+            "Background (the Mac stays usable, the build takes longer)",
+            "Hintergrund (der Mac bleibt bedienbar, der Build dauert länger)",
+        ),
         K::ShowLog => p(l, "Show details (log)", "Details anzeigen (Protokoll)"),
         K::WaitHint => p(
             l,
@@ -299,6 +335,13 @@ pub fn last_build_took(l: Lang, time: &str) -> String {
     match l {
         Lang::En => format!("The last build of this app took {time}."),
         Lang::De => format!("Der letzte Build dieser App dauerte {time}."),
+    }
+}
+
+pub fn sleep_countdown(l: Lang, secs: u64) -> String {
+    match l {
+        Lang::En => format!("The Mac goes to sleep in {secs} s."),
+        Lang::De => format!("Der Mac geht in {secs} s in den Ruhezustand."),
     }
 }
 

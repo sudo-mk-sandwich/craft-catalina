@@ -71,6 +71,9 @@ enum Screen {
     Failed,
 }
 
+/// Seconds between the end of the build and the sleep (time to cancel it).
+const SLEEP_COUNTDOWN_SECS: u64 = 60;
+
 struct Builder {
     screen: Screen,
     build: Option<BuildState>,
@@ -103,6 +106,14 @@ struct Builder {
     rust_busy: bool,
     last_line: String,
     next_poll: Option<Instant>,
+    /// Put the Mac to sleep after a successful build (not saved: it starts unchecked every time).
+    sleep_after: bool,
+    /// When the countdown before the sleep ends.
+    sleep_deadline: Option<Instant>,
+    /// The question "quit and stop the build?" is shown.
+    confirm_close: bool,
+    /// The question was answered with yes: the next close request goes through.
+    allow_close: bool,
 }
 
 impl Builder {
@@ -131,6 +142,10 @@ impl Builder {
             result: None,
             show_log: false,
             cancelled_notice: false,
+            sleep_after: false,
+            sleep_deadline: None,
+            confirm_close: false,
+            allow_close: false,
             lang: Lang::detect(),
             script: None,
             preparing: true,
@@ -322,6 +337,7 @@ impl Builder {
             ("CRAFT_INSTALL_DIR", self.install_dir()),
             ("CRAFT_DMG", flag(self.settings.dmg)),
             ("CRAFT_SKIP_CLI", flag(self.settings.skip_cli)),
+            ("CRAFT_PRIORITY", Some(self.settings.priority.env_value().to_string())),
         ]
     }
 
@@ -341,6 +357,41 @@ impl Builder {
         self.show_log = false;
         self.cancelled_notice = false;
         self.screen = Screen::Building;
+    }
+
+    fn pause_build(&mut self) {
+        if let Some(b) = self.build.as_mut() {
+            if b.can_pause() {
+                if let Some(pid) = &b.pid {
+                    backend::pause(pid);
+                }
+                b.pause();
+            }
+        }
+    }
+
+    fn resume_build(&mut self) {
+        if let Some(b) = self.build.as_mut() {
+            if b.paused {
+                if let Some(pid) = &b.pid {
+                    backend::resume(pid);
+                }
+                b.resume();
+            }
+        }
+    }
+
+    fn build_running(&self) -> bool {
+        self.build.as_ref().is_some_and(|b| b.status == Status::Running)
+    }
+
+    /// Makes the Dock icon jump once when the window is in the background (macOS ignores the request
+    /// when the app is the active one anyway).
+    fn bounce_dock(&self) {
+        let focused = self.ctx.input(|i| i.viewport().focused);
+        if focused != Some(true) {
+            self.ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+        }
     }
 
     fn cancel_build(&mut self) {
@@ -489,6 +540,10 @@ impl Builder {
                 self.result = Some(r);
                 self.start(TaskKind::Info, &["--machine", "--info", &app]);
                 self.screen = Screen::Done;
+                if self.sleep_after {
+                    self.sleep_deadline = Some(Instant::now() + Duration::from_secs(SLEEP_COUNTDOWN_SECS));
+                }
+                self.bounce_dock();
             }
             Status::Cancelled => {
                 self.cancelled_notice = true;
@@ -496,6 +551,7 @@ impl Builder {
             }
             _ => {
                 self.screen = Screen::Failed;
+                self.bounce_dock();
             }
         }
     }
@@ -811,6 +867,10 @@ impl Builder {
             }
             ui.add_space(6.0);
         }
+        if b.paused {
+            ui.add(egui::Label::new(RichText::new(t(l, K::PausedNote)).strong()).wrap());
+            ui.add_space(4.0);
+        }
         if running {
             let line: String = b.last_log_line().chars().take(110).collect();
             if !line.is_empty() {
@@ -1014,6 +1074,21 @@ impl eframe::App for Builder {
         self.poll_tools();
         let l = self.lang;
 
+        // Closing the window while a build runs asks first; the build is stopped when it is closed.
+        if self.ctx.input(|i| i.viewport().close_requested()) && !self.allow_close && self.build_running() {
+            self.ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.confirm_close = true;
+        }
+        // The countdown before the Mac goes to sleep.
+        if let Some(deadline) = self.sleep_deadline {
+            if Instant::now() >= deadline {
+                self.sleep_deadline = None;
+                backend::run_detached("/usr/bin/pmset", &["sleepnow"]);
+            } else {
+                self.ctx.request_repaint_after(Duration::from_millis(500));
+            }
+        }
+
         // The bottom panel has to be added before the central one.
         if self.script.is_some() {
             egui::Panel::bottom("bottom").show(root, |ui| {
@@ -1023,6 +1098,17 @@ impl eframe::App for Builder {
                     ui.checkbox(&mut opts.dmg, t(l, K::OptDmg));
                     ui.checkbox(&mut opts.skip_cli, t(l, K::OptSkipCli));
                     ui.add(egui::Label::new(RichText::new(t(l, K::OptSkipCliNote)).weak().small()).wrap());
+                    ui.horizontal(|ui| {
+                        ui.label(t(l, K::PriorityLabel));
+                        let shown = match opts.priority {
+                            settings::Priority::Standard => t(l, K::PriorityStandard),
+                            settings::Priority::Background => t(l, K::PriorityBackground),
+                        };
+                        egui::ComboBox::from_id_salt("priority").selected_text(shown).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut opts.priority, settings::Priority::Standard, t(l, K::PriorityStandard));
+                            ui.selectable_value(&mut opts.priority, settings::Priority::Background, t(l, K::PriorityBackground));
+                        });
+                    });
                     if opts != self.settings {
                         self.settings = opts;
                         settings::save(&self.settings);
@@ -1054,14 +1140,32 @@ impl eframe::App for Builder {
                     }
                     Screen::Building => {
                         let cancelling = self.build.as_ref().map(|b| b.cancel_requested).unwrap_or(false);
+                        let paused = self.build.as_ref().is_some_and(|b| b.paused);
+                        let can_pause = self.build.as_ref().is_some_and(|b| b.can_pause());
+                        if paused {
+                            if ui.add_enabled(!cancelling, egui::Button::new(t(l, K::Resume))).clicked() {
+                                self.resume_build();
+                            }
+                        } else if ui.add_enabled(can_pause && !cancelling, egui::Button::new(t(l, K::Pause))).clicked() {
+                            self.pause_build();
+                        }
                         let label = if cancelling { t(l, K::Cancelling) } else { t(l, K::Cancel) };
                         if ui.add_enabled(!cancelling, egui::Button::new(label)).clicked() {
                             self.cancel_build();
                         }
+                        ui.checkbox(&mut self.sleep_after, t(l, K::SleepAfter));
                     }
                     Screen::Done | Screen::Failed => {
                         let busy = self.result.as_ref().map(|r| r.busy.is_some()).unwrap_or(false);
+                        if let Some(deadline) = self.sleep_deadline {
+                            let secs = deadline.saturating_duration_since(Instant::now()).as_secs() + 1;
+                            ui.label(RichText::new(i18n::sleep_countdown(l, secs)).strong());
+                            if ui.button(t(l, K::SleepCancel)).clicked() {
+                                self.sleep_deadline = None;
+                            }
+                        }
                         if ui.add_enabled(!busy, egui::Button::new(t(l, K::BackToList))).clicked() {
+                            self.sleep_deadline = None;
                             self.screen = Screen::Select;
                             self.build = None;
                             self.result = None;
@@ -1106,6 +1210,34 @@ impl eframe::App for Builder {
                 Screen::Done => self.ui_done(ui),
             }
         });
+
+        if self.confirm_close && !self.build_running() {
+            self.confirm_close = false;
+        }
+        if self.confirm_close {
+            let (mut keep, mut quit) = (false, false);
+            let ctx = self.ctx.clone();
+            egui::Window::new(t(l, K::CloseTitle))
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+                .show(&ctx, |ui| {
+                    ui.label(t(l, K::CloseText));
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        keep = ui.button(t(l, K::CloseKeep)).clicked();
+                        quit = ui.button(t(l, K::CloseQuit)).clicked();
+                    });
+                });
+            if keep {
+                self.confirm_close = false;
+            }
+            if quit {
+                self.confirm_close = false;
+                self.allow_close = true;
+                self.ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        }
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {

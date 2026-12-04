@@ -98,13 +98,7 @@ pub fn spawn(
         };
         pid_for_thread.store(child.id(), Ordering::SeqCst);
         if keep_awake {
-            // caffeinate ends by itself when the process it watches ends.
-            let _ = Command::new("/usr/bin/caffeinate")
-                .args(["-i", "-w", &child.id().to_string()])
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .spawn();
+            start_keep_awake(child.id());
         }
         // stderr on its own thread so neither pipe can fill up and block the script.
         let stderr_thread = child.stderr.take().map(|err| {
@@ -133,16 +127,62 @@ pub fn spawn(
     pid_handle
 }
 
-/// Asks a running task (and everything it started) to stop.
+/// Keeps the Mac from sleeping while the task with this process id runs. caffeinate ends by itself
+/// when the process it watches ends.
+fn start_keep_awake(id: u32) {
+    let _ = Command::new("/usr/bin/caffeinate")
+        .args(["-i", "-w", &id.to_string()])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+}
+
+/// Ends the caffeinate that watches this task (a stopped task still counts as running for it).
+fn stop_keep_awake(id: u32) {
+    let _ = Command::new("/usr/bin/pkill")
+        .args(["-f", &format!("caffeinate -i -w {id}$")])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// Sends a signal to the whole process group of the task.
+fn signal_group(id: u32, signal: &str) {
+    let _ = Command::new("/bin/kill")
+        .args([&format!("-{signal}"), "--", &format!("-{id}")])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// Asks a running task (and everything it started) to stop. A paused task is continued first, because
+/// a stopped process only receives the request once it runs again.
 pub fn terminate(pid: &PidHandle) {
     let id = pid.load(Ordering::SeqCst);
     if id != 0 {
-        let _ = Command::new("/bin/bash")
-            .args(["-c", &format!("kill -TERM -- -{id}")])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status();
+        signal_group(id, "TERM");
+        signal_group(id, "CONT");
+    }
+}
+
+/// Freezes a running task and everything it started (cargo, the compilers). The Mac may sleep then.
+pub fn pause(pid: &PidHandle) {
+    let id = pid.load(Ordering::SeqCst);
+    if id != 0 {
+        signal_group(id, "STOP");
+        stop_keep_awake(id);
+    }
+}
+
+/// Lets a paused task run on and keeps the Mac awake again.
+pub fn resume(pid: &PidHandle) {
+    let id = pid.load(Ordering::SeqCst);
+    if id != 0 {
+        signal_group(id, "CONT");
+        start_keep_awake(id);
     }
 }
 
