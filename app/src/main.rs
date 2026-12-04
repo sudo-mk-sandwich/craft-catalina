@@ -795,13 +795,20 @@ impl Builder {
                 ui.label(step);
             });
         }
-        if let (true, Some((n, total)), Some(pct)) = (running, b.progress, b.percent()) {
+        if running {
+            // Two bars: the preparation (steps, download, dependencies), then the compiling itself.
+            let width = ui.available_width().min(520.0);
+            let prep = (b.prep_fraction() * 100.0).round() as u32;
             ui.add_space(4.0);
-            ui.add(
-                egui::ProgressBar::new(pct as f32 / 100.0)
-                    .text(i18n::progress_text(l, n.min(total), total, pct))
-                    .desired_width(ui.available_width().min(520.0)),
-            );
+            ui.add(egui::ProgressBar::new(prep as f32 / 100.0).text(i18n::prep_text(l, prep)).desired_width(width));
+            if let (Some((n, total)), Some(pct)) = (b.progress, b.percent()) {
+                ui.add_space(4.0);
+                ui.add(
+                    egui::ProgressBar::new(pct as f32 / 100.0)
+                        .text(i18n::progress_text(l, n.min(total), total, pct))
+                        .desired_width(width),
+                );
+            }
             ui.add_space(6.0);
         }
         if running {

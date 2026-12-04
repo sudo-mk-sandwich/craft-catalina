@@ -199,7 +199,16 @@ sync_repo() { # sync_repo <name>  (clone or update, no checkout of a tag)
   url="$(repo_url "$name")"
   if [ ! -d "$WORK/$name/.git" ]; then
     say "Cloning $name"
-    git clone "$url" "$WORK/$name" || die "cloning $url failed. Is the repository name right, and is the network up?"
+    if [ "$MACHINE" = 1 ] && command -v perl >/dev/null 2>&1; then
+      # git shows its progress only on a terminal; --progress asks for it, the filter turns it into markers.
+      set +e
+      git clone --progress "$url" "$WORK/$name" 2>&1 | progress_filter
+      local rc="${PIPESTATUS[0]}"
+      set -e
+      [ "$rc" -eq 0 ] || die "cloning $url failed. Is the repository name right, and is the network up?"
+    else
+      git clone "$url" "$WORK/$name" || die "cloning $url failed. Is the repository name right, and is the network up?"
+    fi
   fi
 }
 
@@ -508,13 +517,18 @@ trim_package_script() { # trim_package_script <package.sh>
   fi
 }
 
-# Reads the build output line by line: cargo's progress lines (they end with a carriage return, not a
-# line break) become "@@PROGRESS n total" on stderr, only when n changes, and are dropped; everything
-# else passes through unchanged and at once (no buffering, so the window follows the build live).
+# Reads the output of git and cargo line by line. Their progress lines (they end with a carriage
+# return, not a line break) are dropped from the output and turned into markers for Craftalina, on
+# stderr and only when the value changes:
+#   "@@PROGRESS n total"  compiling: finished parts and all parts
+#   "@@FETCH percent"     downloading (git clone, cargo fetching git repositories)
+# Everything else passes through unchanged and at once (no buffering, so the window follows the build
+# live).
 progress_filter() {
   perl -e '
     $| = 1;
-    my $last = "";
+    my ($last, $lastf) = ("", "");
+    my $fetch = sub { my $v = int(shift); if ($v ne $lastf) { $lastf = $v; print STDERR "\@\@FETCH $v\n"; } };
     while (defined(my $line = <STDIN>)) {
       chomp $line;
       my @parts = split /\r/, $line, -1;
@@ -522,6 +536,13 @@ progress_filter() {
         (my $plain = $part) =~ s/\e\[[0-9;]*[A-Za-z]//g;
         if ($plain =~ m{^ *Building \[[^\]]*\] *(\d+)/(\d+)}) {
           if ($1 ne $last) { $last = $1; print STDERR "\@\@PROGRESS $1 $2\n"; }
+        } elsif ($plain =~ m{^ *(?:Fetch|Checkout) \[[^\]]*\] +([0-9.]+)%}) {
+          $fetch->($1);
+        } elsif ($plain =~ m{^(?:remote: )?(Receiving objects|Resolving deltas|Updating files): +(\d+)%}) {
+          my ($k, $p) = ($1, $2);
+          $fetch->($k eq "Receiving objects" ? $p * 0.7 : $k eq "Resolving deltas" ? 70 + $p * 0.2 : 90 + $p * 0.1);
+        } elsif ($plain =~ m{^(?:remote: )?[A-Za-z ]+: +\d+%} || $plain =~ m{^ *Fetch \d+ complete; \d+ pending} || $plain =~ m{^ *Downloading \d+ crates?\b}) {
+          next;
         } elsif (@parts == 1 || $plain =~ /\S/) {
           print "$part\n";
         }
@@ -665,10 +686,11 @@ do_build() {
   # "bash" in front: some apps (MailCraft) have the script without the executable flag in git.
   # The output is also kept in a log file to tell a failed disk image from a failed build.
   LOG="$WORK/last-build-$APP.log"
+  if [ "$MACHINE" = 1 ]; then emit "PHASE build"; fi
   set +e
   if [ "$MACHINE" = 1 ] && command -v perl >/dev/null 2>&1; then
-    # Cargo can print its progress bar ("Building [===>   ] 241/463: name") even into a pipe. It is
-    # turned into "@@PROGRESS 241 463" lines for Craftalina (on stderr, so the log stays clean).
+    # Cargo can print its progress bars ("Building [===>   ] 241/463: name", "Fetch [==>  ] 12%") even
+    # into a pipe. The filter turns them into markers for Craftalina and keeps them out of the log.
     CARGO_TERM_PROGRESS_WHEN=always CARGO_TERM_PROGRESS_WIDTH=100 CRAFT_I18N_DIR="$WORK/craft-i18n" \
       bash ./packaging/macos/package.sh --arch x86_64 2>&1 | progress_filter | tee "$LOG"
   else

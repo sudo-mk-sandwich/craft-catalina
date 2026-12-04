@@ -283,8 +283,15 @@ pub fn building_title(l: Lang, app: &str) -> String {
 
 pub fn progress_text(l: Lang, n: u32, total: u32, percent: u32) -> String {
     match l {
-        Lang::En => format!("{n} / {total} parts ({percent} %)"),
-        Lang::De => format!("{n} / {total} Teile ({percent} %)"),
+        Lang::En => format!("Compiling: {n} / {total} parts ({percent} %)"),
+        Lang::De => format!("Kompilieren: {n} / {total} Teile ({percent} %)"),
+    }
+}
+
+pub fn prep_text(l: Lang, percent: u32) -> String {
+    match l {
+        Lang::En => format!("Preparation (download, dependencies): {percent} %"),
+        Lang::De => format!("Vorbereitung (Download, Abhängigkeiten): {percent} %"),
     }
 }
 

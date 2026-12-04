@@ -30,7 +30,18 @@ pub struct BuildState {
     pub pid: Option<PidHandle>,
     /// Cargo's progress: finished parts and total parts (the total can still grow a little).
     pub progress: Option<(u32, u32)>,
+    /// install.sh has reached the compile step (cargo fetches dependencies, then compiles).
+    pub compiling_phase: bool,
+    /// Progress of the current download (git clone, cargo fetching git repositories) in percent.
+    pub fetch: Option<u32>,
+    /// How many separate downloads cargo has finished so far (it fetches and checks out each repository).
+    pub fetch_rounds: u32,
+    /// The preparation share shown so far (see prep_fraction).
+    pub prep_shown: f32,
 }
+
+/// Steps install.sh normally has before the compile step (tools, Rust, clone, patches, ...).
+const PREP_STEPS: f32 = 10.0;
 
 impl BuildState {
     pub fn new(app: &str) -> Self {
@@ -48,6 +59,10 @@ impl BuildState {
             ended: None,
             pid: None,
             progress: None,
+            compiling_phase: false,
+            fetch: None,
+            fetch_rounds: 0,
+            prep_shown: 0.0,
         }
     }
 
@@ -60,12 +75,56 @@ impl BuildState {
         Some((u64::from(n.min(total)) * 100 / u64::from(total)) as u32)
     }
 
+    /// How far the preparation is (0.0 to 1.0): the steps before compiling are the first half, cargo
+    /// fetching its dependencies the second half. The second half has no known end (cargo does not say
+    /// how many repositories there are), so it fills by halves: the first download half of it, the
+    /// next half of the rest, and so on. Once compiling starts, the preparation is finished.
+    fn prep_raw(&self) -> f32 {
+        if self.progress.is_some() {
+            1.0
+        } else if self.compiling_phase {
+            let x = self.fetch_rounds as f32 + self.fetch.unwrap_or(0) as f32 / 100.0;
+            0.5 + 0.5 * (1.0 - 0.5f32.powf(x))
+        } else {
+            let done = self.steps.len().saturating_sub(1) as f32;
+            let sub = self.fetch.unwrap_or(0).min(100) as f32 / 100.0;
+            ((done + sub) / PREP_STEPS).min(1.0) * 0.5
+        }
+    }
+
+    /// The preparation share shown (0.0 to 1.0); it never goes back.
+    pub fn prep_fraction(&self) -> f32 {
+        self.prep_shown
+    }
+
     pub fn apply_line(&mut self, line: &str) {
+        self.apply_marker_line(line);
+        let v = self.prep_raw();
+        if v > self.prep_shown {
+            self.prep_shown = v;
+        }
+    }
+
+    fn apply_marker_line(&mut self, line: &str) {
         match parse_marker(line) {
             Some(("STEP", rest)) => {
                 // A new step of install.sh: the compile progress belongs to the step before.
                 self.progress = None;
+                self.fetch = None;
                 self.steps.push(rest.to_string())
+            }
+            Some(("PHASE", "build")) => {
+                self.compiling_phase = true;
+                self.fetch = None;
+            }
+            Some(("FETCH", rest)) => {
+                if let Ok(p) = rest.trim().parse::<u32>() {
+                    // A value far below the last one is the next download of cargo.
+                    if self.compiling_phase && self.fetch.is_some_and(|prev| p + 20 < prev) {
+                        self.fetch_rounds += 1;
+                    }
+                    self.fetch = Some(p.min(100));
+                }
             }
             Some(("PROGRESS", rest)) => {
                 let mut it = rest.split_whitespace().map(|x| x.parse::<u32>());
@@ -235,6 +294,37 @@ mod tests {
         assert!(b.log.is_empty());
         b.apply_line("@@STEP Copying");
         assert_eq!(b.progress, None);
+    }
+
+    #[test]
+    fn preparation_progress() {
+        let mut b = BuildState::new("x");
+        assert_eq!(b.prep_fraction(), 0.0);
+        // Steps before compiling: ten steps are half of the bar, a download inside a step counts a bit.
+        for i in 0..10 {
+            b.apply_line(&format!("@@STEP step {i}"));
+        }
+        b.apply_line("@@FETCH 50");
+        let in_steps = b.prep_fraction();
+        assert!(in_steps > 0.4 && in_steps <= 0.5, "{in_steps}");
+        b.apply_line("@@STEP Building");
+        b.apply_line("@@PHASE build");
+        assert!((b.prep_fraction() - 0.5).abs() < 1e-6);
+        // Cargo fetches two repositories: fetch, checkout, fetch, checkout.
+        b.apply_line("@@FETCH 60");
+        let a = b.prep_fraction();
+        b.apply_line("@@FETCH 99");
+        b.apply_line("@@FETCH 10"); // the next download
+        assert_eq!(b.fetch_rounds, 1);
+        let c = b.prep_fraction();
+        assert!(a > 0.5 && c > a && c < 1.0, "{a} {c}");
+        // It never goes back, and compiling finishes it.
+        b.apply_line("@@FETCH 0");
+        assert!(b.prep_fraction() >= c);
+        b.apply_line("@@PROGRESS 1 100");
+        assert_eq!(b.prep_fraction(), 1.0);
+        // None of this is part of the log.
+        assert!(b.log.is_empty());
     }
 
     #[test]
