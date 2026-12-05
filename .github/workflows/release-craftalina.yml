@@ -97,7 +97,7 @@ jobs:
           SUM="$(cut -d' ' -f1 "dist/$ZIP.sha256")"
           # What is new in this version (optional file app/packaging/changes/<version>.md) goes first.
           : > dist/notes.md
-          if [ -f "app/packaging/changes/$VERSION.md" ]; then cat "app/packaging/changes/$VERSION.md" >> dist/notes.md; fi
+          if [ -f "app/packaging/changes/$VERSION.md" ]; then cat "app/packaging/changes/$VERSION.md" >> dist/notes.md; echo >> dist/notes.md; fi
           sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{SHA256}}/$SUM/g" app/packaging/release-notes.md >> dist/notes.md
           # Fail instead of publishing a text with an unreplaced placeholder.
           if grep -qE '[{][{]|@VERSION@|@SHA256@' dist/notes.md; then
