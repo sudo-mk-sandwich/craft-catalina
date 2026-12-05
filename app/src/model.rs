@@ -320,11 +320,14 @@ mod tests {
         let t1 = b.elapsed();
         std::thread::sleep(Duration::from_millis(60));
         assert_eq!(b.elapsed(), t1, "the time of a paused build does not run");
+        let resumed = Instant::now();
         b.resume();
         assert!(!b.paused);
         std::thread::sleep(Duration::from_millis(30));
         let t2 = b.elapsed();
-        assert!(t2 > t1 && t2 < t1 + Duration::from_millis(55), "{t1:?} {t2:?}");
+        // Only the time since the resume counts, not the 60 ms of the pause (independent of how
+        // slow the machine is).
+        assert!(t2 > t1 && t2 - t1 <= resumed.elapsed(), "{t1:?} {t2:?}");
     }
 
     #[test]
