@@ -11,6 +11,10 @@ publish = false
 # the project is compiled on Linux for a quick check; macOS ignores it.
 eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "x11"] }
 
+# Own menu bar on macOS, so that Cmd+Q can ask before it stops a running build.
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = { version = "0.17", default-features = false }
+
 [profile.release]
 opt-level = 2
 lto = "thin"

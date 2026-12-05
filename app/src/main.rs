@@ -6,6 +6,7 @@
 mod backend;
 mod bootstrap;
 mod i18n;
+mod menu;
 mod model;
 mod settings;
 mod updates;
@@ -114,6 +115,10 @@ struct Builder {
     confirm_close: bool,
     /// The question was answered with yes: the next close request goes through.
     allow_close: bool,
+    /// The question "really cancel the build?" is shown.
+    confirm_cancel: bool,
+    /// Cmd+Q from the menu bar (macOS).
+    quit_rx: Option<Receiver<()>>,
 }
 
 impl Builder {
@@ -146,6 +151,8 @@ impl Builder {
             sleep_deadline: None,
             confirm_close: false,
             allow_close: false,
+            confirm_cancel: false,
+            quit_rx: None,
             lang: Lang::detect(),
             script: None,
             preparing: true,
@@ -1079,6 +1086,16 @@ impl eframe::App for Builder {
             self.ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.confirm_close = true;
         }
+        // Cmd+Q from the menu bar: same question as for the close button.
+        if self.quit_rx.as_ref().is_some_and(|rx| rx.try_iter().count() > 0) {
+            if self.build_running() {
+                self.confirm_close = true;
+                self.ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            } else {
+                self.allow_close = true;
+                self.ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        }
         // The countdown before the Mac goes to sleep.
         if let Some(deadline) = self.sleep_deadline {
             if Instant::now() >= deadline {
@@ -1151,7 +1168,7 @@ impl eframe::App for Builder {
                         }
                         let label = if cancelling { t(l, K::Cancelling) } else { t(l, K::Cancel) };
                         if ui.add_enabled(!cancelling, egui::Button::new(label)).clicked() {
-                            self.cancel_build();
+                            self.confirm_cancel = true;
                         }
                         ui.checkbox(&mut self.sleep_after, t(l, K::SleepAfter));
                     }
@@ -1211,6 +1228,32 @@ impl eframe::App for Builder {
             }
         });
 
+        if self.confirm_cancel && !self.build_running() {
+            self.confirm_cancel = false;
+        }
+        if self.confirm_cancel {
+            let (mut keep, mut stop) = (false, false);
+            let ctx = self.ctx.clone();
+            egui::Window::new(t(l, K::CancelTitle))
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+                .show(&ctx, |ui| {
+                    ui.label(t(l, K::CancelText));
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        keep = ui.button(t(l, K::CloseKeep)).clicked();
+                        stop = ui.button(t(l, K::CancelYes)).clicked();
+                    });
+                });
+            if keep {
+                self.confirm_cancel = false;
+            }
+            if stop {
+                self.confirm_cancel = false;
+                self.cancel_build();
+            }
+        }
         if self.confirm_close && !self.build_running() {
             self.confirm_close = false;
         }
@@ -1251,12 +1294,19 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default()
             .with_title("Craftalina")
             .with_inner_size([780.0, 720.0])
-            .with_min_inner_size([640.0, 560.0]),
+            .with_min_inner_size([640.0, 560.0])
+            // An empty icon: otherwise eframe sets its own Dock icon from a buffer that is freed
+            // right after, which crashes macOS when it redraws the Dock icon later.
+            .with_icon(egui::IconData::default()),
         ..Default::default()
     };
     eframe::run_native(
         "Craftalina",
         options,
-        Box::new(|cc| Ok(Box::new(Builder::new(&cc.egui_ctx)))),
+        Box::new(|cc| {
+            let mut b = Builder::new(&cc.egui_ctx);
+            b.quit_rx = menu::install(&cc.egui_ctx, b.lang);
+            Ok(Box::new(b))
+        }),
     )
 }

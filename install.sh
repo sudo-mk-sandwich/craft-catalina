@@ -556,7 +556,9 @@ progress_filter() {
 # Runs a program with bash; with CRAFT_PRIORITY=background at a lower priority (everything it starts
 # inherits it: cargo, the compilers, the linker). Only the build uses it, not the downloads before.
 run_build() {
-  if [ "${CRAFT_PRIORITY:-}" = background ]; then nice -n 15 bash "$@"; else bash "$@"; fi
+  if [ "${CRAFT_PRIORITY:-}" = background ]; then
+    if [ -x /usr/sbin/taskpolicy ]; then nice -n 15 /usr/sbin/taskpolicy -b bash "$@"; else nice -n 15 bash "$@"; fi
+  else bash "$@"; fi
 }
 
 # "24 min 10 s" for the time a build took.
