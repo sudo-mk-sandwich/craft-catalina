@@ -112,6 +112,8 @@ Newer versions are built the same way, but only the first tested version is know
 **not** tested, and a function from a newer macOS can still crash an app when it is used. Please
 report test results as an issue.
 
+Feature requests are welcome too: just open an issue.
+
 | App | Patch | Tested on Catalina |
 |---|---|---|
 | AniCraft | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
