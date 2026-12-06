@@ -937,6 +937,12 @@ impl Builder {
             if ui.button(t(l, K::ReportIssue)).clicked() {
                 backend::run_detached("/usr/bin/open", &[ISSUES_URL]);
             }
+            // The log kept in Craftalina itself: it also exists when the failure came before the
+            // build log file was created (for example a patch that does not apply).
+            if ui.button(t(l, K::CopyLog)).clicked() {
+                let text: Vec<&str> = b.log.iter().map(|s| s.as_str()).collect();
+                ui.ctx().copy_text(text.join("\n"));
+            }
             if let Some(p) = &log_path {
                 if ui.button(t(l, K::OpenLogInFinder)).clicked() {
                     backend::run_detached("/usr/bin/open", &["-R", p]);
