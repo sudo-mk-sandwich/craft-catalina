@@ -30,7 +30,7 @@
 #   CRAFT_APPLICATIONS_DIR  where --copy puts the app (default /Applications)
 #   CRAFT_DMG         set to 1 to also build the disk image (.dmg); by default the build stops once the app is
 #                     finished (assembled and signed), which is faster
-#   CRAFT_PRIORITY    set to background to run the build with a lower priority (nice), so the Mac stays usable
+#   CRAFT_PRIORITY    set to background to run the build with a lower priority (nice and taskpolicy -b), so the Mac stays usable
 #                     while it builds; the build takes longer then
 #   CRAFT_SKIP_CLI    set to 1 to leave out the command-line tool of an app, where the app's script allows it
 #                     (faster; works together with CRAFT_DMG=1)
@@ -627,6 +627,7 @@ do_build() {
   done
   [ -n "$PLIST" ] || die "No Info.plist.in found in $APP; this app is built differently and needs its own handling."
 
+  if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
   say "Lowering the minimum macOS version to 10.15"
   perl -pi -e 's/MACOSX_DEPLOYMENT_TARGET=11\.0/MACOSX_DEPLOYMENT_TARGET=10.15/' packaging/macos/package.sh
   perl -0pi -e 's|(LSMinimumSystemVersion</key>\s*<string>)11\.0|${1}10.15|' "$PLIST"

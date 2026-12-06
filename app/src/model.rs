@@ -45,7 +45,7 @@ pub struct BuildState {
 }
 
 /// Steps install.sh normally has before the compile step (tools, Rust, clone, patches, ...).
-const PREP_STEPS: f32 = 10.0;
+const PREP_STEPS: f32 = 11.0;
 
 impl BuildState {
     pub fn new(app: &str) -> Self {
