@@ -129,7 +129,7 @@ Feature requests are welcome too: just open an issue.
 | MailCraft | none (built from UCS-Care-Group/mailcraft; see note below) | starts and runs; no mail account set up, mail functions not tested |
 | MaterialCraft | none | basic tests; double-click issue (see below) |
 | PdfCraft | none | basic tests |
-| PhotoCraft | `patches/photocraft.patch` and linker setting: the screen color picker called two system functions from macOS 11 and crashed on 10.15; the patch skips them there | basic tests, screen color picker |
+| PhotoCraft | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | basic tests, screen color picker |
 | SolidCraft | none (built from tangency-labs/solidcraft; see note below) | basic tests |
 | SoundCraft | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
 | TextureCraft | none | basic tests; double-click issue (see below) |
