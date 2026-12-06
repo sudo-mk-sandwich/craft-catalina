@@ -117,6 +117,8 @@ struct Builder {
     allow_close: bool,
     /// The question "really cancel the build?" is shown.
     confirm_cancel: bool,
+    /// The Dock icon shows a badge for a finished build.
+    badge_shown: bool,
     /// Cmd+Q from the menu bar (macOS).
     quit_rx: Option<Receiver<()>>,
 }
@@ -152,6 +154,7 @@ impl Builder {
             confirm_close: false,
             allow_close: false,
             confirm_cancel: false,
+            badge_shown: false,
             quit_rx: None,
             lang: Lang::detect(),
             script: None,
@@ -394,10 +397,12 @@ impl Builder {
 
     /// Makes the Dock icon jump once when the window is in the background (macOS ignores the request
     /// when the app is the active one anyway).
-    fn bounce_dock(&self) {
+    fn bounce_dock(&mut self, badge: &str) {
         let focused = self.ctx.input(|i| i.viewport().focused);
         if focused != Some(true) {
             self.ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+            menu::dock_badge(Some(badge));
+            self.badge_shown = true;
         }
     }
 
@@ -550,7 +555,7 @@ impl Builder {
                 if self.sleep_after {
                     self.sleep_deadline = Some(Instant::now() + Duration::from_secs(SLEEP_COUNTDOWN_SECS));
                 }
-                self.bounce_dock();
+                self.bounce_dock("\u{2713}");
             }
             Status::Cancelled => {
                 self.cancelled_notice = true;
@@ -558,7 +563,7 @@ impl Builder {
             }
             _ => {
                 self.screen = Screen::Failed;
-                self.bounce_dock();
+                self.bounce_dock("!");
             }
         }
     }
@@ -1086,6 +1091,12 @@ impl eframe::App for Builder {
         self.drain_events();
         self.poll_tools();
         let l = self.lang;
+
+        // The badge on the Dock icon goes away as soon as the window is in front.
+        if self.badge_shown && self.ctx.input(|i| i.viewport().focused) == Some(true) {
+            menu::dock_badge(None);
+            self.badge_shown = false;
+        }
 
         // Closing the window while a build runs asks first; the build is stopped when it is closed.
         if self.ctx.input(|i| i.viewport().close_requested()) && !self.allow_close && self.build_running() {

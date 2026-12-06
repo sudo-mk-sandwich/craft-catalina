@@ -69,3 +69,22 @@ pub fn install(_ctx: &egui::Context, _lang: Lang) -> Option<Receiver<()>> {
     let _ = channel::<()>;
     None
 }
+
+/// Sets (Some) or removes (None) the badge on the Dock icon. Does nothing outside macOS.
+#[cfg(target_os = "macos")]
+pub fn dock_badge(text: Option<&str>) {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::NSApplication;
+    use objc2_foundation::NSString;
+
+    // Only the main thread may touch the Dock icon; the window code runs there.
+    let Some(mtm) = MainThreadMarker::new() else { return };
+    let tile = NSApplication::sharedApplication(mtm).dockTile();
+    match text {
+        Some(t) => tile.setBadgeLabel(Some(&NSString::from_str(t))),
+        None => tile.setBadgeLabel(None),
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn dock_badge(_text: Option<&str>) {}
