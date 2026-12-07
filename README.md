@@ -126,6 +126,7 @@ Feature requests are welcome too: just open an issue.
 | FilmCraft | none | basic tests |
 | GridCraft | none | basic tests |
 | LightCraft | none | basic tests; the first start hung once and worked after quitting the app and starting it again |
+| LoopCraft | none so far | **in preparation**: there is no release yet, so it is built from the current state of the main branch, which can be unfinished. Not tested yet |
 | MailCraft | none (built from UCS-Care-Group/mailcraft; see note below) | starts and runs; no mail account set up, mail functions not tested |
 | MaterialCraft | none | basic tests; double-click issue (see below) |
 | PdfCraft | none | basic tests |

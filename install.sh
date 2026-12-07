@@ -46,7 +46,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft mailcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft)
+APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "2D vector animation"
   "CAD and drafting"
@@ -58,6 +58,7 @@ DESCR=(
   "Video editing"
   "Spreadsheets and data analysis"
   "Photo library and RAW developer"
+  "[TESTING/PREPARATION] Music workstation: beats, patterns and songs (early alpha, no release yet)"
   "Mail, calendar, contacts and tasks (other authors)"
   "Procedural materials"
   "PDF tool"
@@ -68,6 +69,10 @@ DESCR=(
   "Vector illustration"
   "Word processor"
 )
+# Apps that have no release tag (v*) yet and are built from the main branch instead. They are not
+# in TESTED and their description says so.
+PREVIEW=" loopcraft "
+
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
 TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft "
 
@@ -220,6 +225,15 @@ pick_ref() { # prints the ref to build: CRAFT_REF, else latest stable v* tag, el
     tags="$(git tag --list 'v[0-9]*' --sort=-v:refname)"
     ref="$(printf '%s\n' "$tags" | grep -v -- '-' | head -n 1 || true)"
     if [ -z "$ref" ]; then ref="$(printf '%s\n' "$tags" | head -n 1 || true)"; fi
+    # An app that has no release yet (see PREVIEW) is built from the main branch of the repository.
+    if [ -z "$ref" ]; then
+      case "$PREVIEW" in
+        *" ${APP:-} "*)
+          ref="$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)"
+          if [ -z "$ref" ]; then ref="main"; fi
+          ;;
+      esac
+    fi
   fi
   printf '%s' "$ref"
 }
@@ -618,6 +632,13 @@ do_build() {
     die "ref not found: $REF"
   fi
   say "Building $APP at $REF ($(git log -1 --format=%h))"
+  case "$PREVIEW" in
+    *" $APP "*)
+      if ! git tag --list 'v[0-9]*' | grep -q .; then
+        warn "$APP has no release yet; this is the current state of the $REF branch and can be unfinished."
+      fi
+      ;;
+  esac
 
   [ -f packaging/macos/package.sh ] || die "packaging/macos/package.sh not found in $APP; this app is built differently and needs its own handling."
   # Where the Info.plist template lives depends on the app.
