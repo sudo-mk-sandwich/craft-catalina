@@ -46,7 +46,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft)
+APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "2D vector animation"
   "CAD and drafting"
@@ -65,13 +65,15 @@ DESCR=(
   "Image editing"
   "3D CAD (other authors)"
   "Digital audio workstation"
+  "[TESTING/PREPARATION] Stencil, vinyl and laser cut preparation (in development, no release yet)"
   "3D texture painting"
   "Vector illustration"
   "Word processor"
 )
-# Apps that have no release tag (v*) yet and are built from the main branch instead. They are not
+# Apps that have no stable release tag (v1.2.3, without a suffix) yet and are built from the main
+# branch instead. They are not
 # in TESTED and their description says so.
-PREVIEW=" loopcraft "
+PREVIEW=" loopcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
 TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft "
@@ -224,14 +226,15 @@ pick_ref() { # prints the ref to build: CRAFT_REF, else latest stable v* tag, el
   if [ -z "$ref" ]; then
     tags="$(git tag --list 'v[0-9]*' --sort=-v:refname)"
     ref="$(printf '%s\n' "$tags" | grep -v -- '-' | head -n 1 || true)"
-    if [ -z "$ref" ]; then ref="$(printf '%s\n' "$tags" | head -n 1 || true)"; fi
-    # An app that has no release yet (see PREVIEW) is built from the main branch of the repository.
     if [ -z "$ref" ]; then
       case "$PREVIEW" in
         *" ${APP:-} "*)
+          # An app that has no stable release yet (see PREVIEW; nightly tags do not count) is built
+          # from the main branch. With its first stable tag the lines above pick that tag instead.
           ref="$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)"
           if [ -z "$ref" ]; then ref="main"; fi
           ;;
+        *) ref="$(printf '%s\n' "$tags" | head -n 1 || true)" ;;
       esac
     fi
   fi
@@ -634,7 +637,7 @@ do_build() {
   say "Building $APP at $REF ($(git log -1 --format=%h))"
   case "$PREVIEW" in
     *" $APP "*)
-      if ! git tag --list 'v[0-9]*' | grep -q .; then
+      if ! git tag --list 'v[0-9]*' | grep -v -- '-' | grep -q .; then
         warn "$APP has no release yet; this is the current state of the $REF branch and can be unfinished."
       fi
       ;;
