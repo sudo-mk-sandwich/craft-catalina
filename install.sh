@@ -58,7 +58,7 @@ DESCR=(
   "Video editing"
   "Spreadsheets and data analysis"
   "Photo library and RAW developer"
-  "[TESTING/PREPARATION] Music workstation: beats, patterns and songs (early alpha, no release yet)"
+  "Music workstation: beats, patterns and songs (early alpha)"
   "Mail, calendar, contacts and tasks (other authors)"
   "Procedural materials"
   "PDF tool"
@@ -74,7 +74,7 @@ DESCR=(
 PREVIEW=" loopcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft "
+TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }

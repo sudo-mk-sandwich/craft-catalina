@@ -126,7 +126,7 @@ Feature requests are welcome too: just open an issue.
 | FilmCraft | none | basic tests |
 | GridCraft | none | basic tests |
 | LightCraft | none | basic tests; the first start hung once and worked after quitting the app and starting it again |
-| LoopCraft | none so far | **in preparation**: there is no release yet, so it is built from the current state of the main branch, which can be unfinished. Not tested yet |
+| LoopCraft | none | basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | MailCraft | none (built from UCS-Care-Group/mailcraft; see note below) | starts and runs; no mail account set up, mail functions not tested |
 | MaterialCraft | none | basic tests; double-click issue (see below) |
 | PdfCraft | none | basic tests |
@@ -137,7 +137,7 @@ Feature requests are welcome too: just open an issue.
 | VectorCraft | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | builds; the screen color picker is not tested yet |
 | WordCraft | none | basic tests |
 
-**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft and MaterialCraft the app
+**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft and LoopCraft the app
 starts but shows "The document ... could not be opened. ... cannot open files in the ... format".
 Opening the same file with **File > Open** inside the app works. This is probably a bug of the
 apps themselves (the apps are still in alpha), not of the Catalina build; it has not been compared
