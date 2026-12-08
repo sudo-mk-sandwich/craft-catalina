@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 # glow (OpenGL) is the simplest backend for a small window on old Macs. "x11" only matters when
 # the project is compiled on Linux for a quick check; macOS ignores it.
-eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "x11"] }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow", "x11", "clipboard"] }
 
 # Own menu bar on macOS, so that Cmd+Q can ask before it stops a running build.
 [target.'cfg(target_os = "macos")'.dependencies]
