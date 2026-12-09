@@ -65,7 +65,7 @@ DESCR=(
   "Image editing"
   "3D CAD (other authors)"
   "Digital audio workstation"
-  "[TESTING/PREPARATION] Stencil, vinyl and laser cut preparation (in development, no release yet)"
+  "Stencil, vinyl and laser cut preparation (early alpha)"
   "3D texture painting"
   "Vector illustration"
   "Word processor"
@@ -76,7 +76,7 @@ DESCR=(
 PREVIEW=" loopcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft pdfcraft photocraft solidcraft soundcraft texturecraft vectorcraft wordcraft "
+TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }
