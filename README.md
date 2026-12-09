@@ -133,12 +133,12 @@ Feature requests are welcome too: just open an issue.
 | PhotoCraft | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | basic tests, screen color picker |
 | SolidCraft | none (built from tangency-labs/solidcraft; see note below) | basic tests |
 | SoundCraft | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
-| StencilCraft | `patches/stencilcraft.shim.c` and linker setting: macOS 10.15 does not have the framework UniformTypeIdentifiers (placeholder) and the class UTType that the save and open dialogs need (the shim adds simple replacements) | **in preparation**: there is no stable release yet (only nightly builds), so it is built from the current state of the main branch, which can be unfinished. Not tested yet |
+| StencilCraft | `patches/stencilcraft.shim.c` and linker setting: macOS 10.15 does not have the framework UniformTypeIdentifiers (placeholder) and the class UTType that the save and open dialogs need (the shim adds simple replacements) | basic tests; double-click issue (see below); Cmd+N, Cmd+O, Cmd+S and Cmd+Shift+S do nothing, the menu entries work (a StencilCraft bug, not related to Catalina). There is no stable release yet (only nightly builds), so it is built from the current state of the main branch, which can be unfinished |
 | TextureCraft | none | basic tests; double-click issue (see below) |
 | VectorCraft | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | builds; the screen color picker is not tested yet |
 | WordCraft | none | basic tests |
 
-**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft and LoopCraft the app
+**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft, LoopCraft and StencilCraft the app
 starts but shows "The document ... could not be opened. ... cannot open files in the ... format".
 Opening the same file with **File > Open** inside the app works. This is probably a bug of the
 apps themselves (the apps are still in alpha), not of the Catalina build; it has not been compared
