@@ -61,7 +61,7 @@ DESCR=(
   "Music workstation: beats, patterns and songs (early alpha)"
   "Mail, calendar, contacts and tasks (other authors)"
   "Procedural materials"
-  "[TESTING/PREPARATION] Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
+  "Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
   "PDF tool"
   "Image editing"
   "3D CAD (other authors)"
@@ -77,7 +77,7 @@ DESCR=(
 PREVIEW=" loopcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }

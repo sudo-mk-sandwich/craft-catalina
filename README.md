@@ -129,7 +129,7 @@ Feature requests are welcome too: just open an issue.
 | LoopCraft | none | basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | MailCraft | none (built from UCS-Care-Group/mailcraft; see note below) | starts and runs; no mail account set up, mail functions not tested |
 | MaterialCraft | none | basic tests; double-click issue (see below) |
-| NoteCraft | none (built from AlienTechSoftware/notecraft; see note below) | **in preparation**: not tested yet |
+| NoteCraft | none (built from AlienTechSoftware/notecraft; see note below) | builds, basic test OK, audio transcription with `whisper-cli` works |
 | PdfCraft | none | basic tests |
 | PhotoCraft | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | basic tests, screen color picker |
 | SolidCraft | none (built from tangency-labs/solidcraft; see note below) | basic tests |
@@ -168,9 +168,7 @@ has no switches for the disk image or the CLI), so the script handles it separat
 tools `jq` and `cmake`. Homebrew does not run on Catalina, so the script fetches them itself into its
 build folder, if they are missing (the official cmake download, about 78 MB, checked against a
 fixed checksum; for jq a small stand-in that can read the one value the packaging needs). Nothing is
-installed on your system. It then installs the Rust version the project pins, builds the Intel disk image and takes `NoteCraft.app` out of it. The project says itself that
-its macOS support is still being tested and that the voice input helper is not verified; whether
-it runs on Catalina is not known yet.
+installed on your system. It then installs the Rust version the project pins, builds the Intel disk image and takes `NoteCraft.app` out of it. 
 
 ## Build on GitHub (no Mac needed)
 
