@@ -46,7 +46,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "2D vector animation"
   "CAD and drafting"
@@ -61,6 +61,7 @@ DESCR=(
   "Music workstation: beats, patterns and songs (early alpha)"
   "Mail, calendar, contacts and tasks (other authors)"
   "Procedural materials"
+  "[TESTING/PREPARATION] Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
   "PDF tool"
   "Image editing"
   "3D CAD (other authors)"
@@ -194,10 +195,67 @@ ensure_rust() {
   rustup target add x86_64-apple-darwin || die "adding the Intel target failed"
 }
 
+# ---- NoteCraft's build tools -------------------------------------------------------------------
+# NoteCraft's packaging script needs jq and cmake. Homebrew does not run on Catalina any more, so
+# this script brings both itself, into its own folder (nothing is installed on the system):
+#  - cmake: the official macOS download from kitware (its Intel part runs on macOS 10.13 and newer),
+#    checked against a fixed checksum;
+#  - jq: only one call is used (reading the version from "cargo metadata"), which a small Perl
+#    script can answer. It refuses everything else.
+CMAKE_VERSION=3.31.9
+CMAKE_SHA256=eb9d0b2b6a5b900e2f5811326a86ea393a146e4cb2384d15512c226e9c98f8bf
+
+ensure_notecraft_tools() {
+  local tools="$WORK/tools" cm dir
+  mkdir -p "$tools/bin"
+  if ! command -v cmake >/dev/null 2>&1; then
+    dir="$tools/cmake-$CMAKE_VERSION-macos-universal"
+    if [ ! -x "$dir/CMake.app/Contents/bin/cmake" ]; then
+      say "Downloading cmake $CMAKE_VERSION (needed by NoteCraft)"
+      cm="$tools/cmake-$CMAKE_VERSION.tar.gz"
+      curl -fL --proto '=https' --tlsv1.2 -o "$cm" "https://github.com/Kitware/CMake/releases/download/v$CMAKE_VERSION/cmake-$CMAKE_VERSION-macos-universal.tar.gz" || die "Downloading cmake failed."
+      [ "$(shasum -a 256 "$cm" | awk '{print $1}')" = "$CMAKE_SHA256" ] || { rm -f "$cm"; die "The downloaded cmake does not match its checksum."; }
+      tar -xzf "$cm" -C "$tools" || die "Unpacking cmake failed."
+      rm -f "$cm"
+    fi
+    PATH="$dir/CMake.app/Contents/bin:$PATH"
+  fi
+  if ! command -v jq >/dev/null 2>&1; then
+    cat > "$tools/bin/jq" <<'EOF_JQ'
+#!/usr/bin/perl
+# Stand-in for the one jq call in NoteCraft's packaging script (reads the version from the output of
+# "cargo metadata"). Made by install.sh for the build of NoteCraft; it knows nothing else.
+use strict;
+use warnings;
+use JSON::PP;
+my $filter = join(' ', @ARGV);
+if ($filter !~ /notecraft-cli/ || $filter !~ /\.version/ || $filter !~ /unique/) {
+  print STDERR "jq stand-in: this call is not supported. Install the real jq.\n";
+  exit 2;
+}
+local $/;
+my $data = decode_json(<STDIN>);
+my @versions = map { $_->{version} } grep { $_->{name} eq 'notecraft' || $_->{name} eq 'notecraft-cli' } @{ $data->{packages} };
+my %unique = map { $_ => 1 } @versions;
+if (@versions == 2 && keys(%unique) == 1) {
+  print "$versions[0]\n";
+  exit 0;
+}
+print STDERR "jq: error: GUI and CLI versions differ or are missing\n";
+exit 5;
+EOF_JQ
+    chmod +x "$tools/bin/jq"
+    PATH="$tools/bin:$PATH"
+  fi
+  export PATH
+  command -v cmake >/dev/null 2>&1 || die "cmake is not available."
+}
+
 # ---- sources -----------------------------------------------------------------------------------
-repo_url() { # repo_url <name>: two apps of the suite live outside the storytold account
+repo_url() { # repo_url <name>: three apps of the suite live outside the storytold account
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
+    notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
     solidcraft) printf '%s' "${CRAFT_SOLIDCRAFT_URL:-https://github.com/tangency-labs/solidcraft.git}" ;;
     *) printf '%s/%s.git' "$GIT_BASE" "$1" ;;
   esac
@@ -643,19 +701,26 @@ do_build() {
       ;;
   esac
 
-  [ -f packaging/macos/package.sh ] || die "packaging/macos/package.sh not found in $APP; this app is built differently and needs its own handling."
+  # NoteCraft (from another maker) keeps its packaging in packaging/OSX; the others in packaging/macos.
+  PKGDIR=packaging/macos
+  if [ "$APP" = notecraft ]; then PKGDIR=packaging/OSX; fi
+  [ -f "$PKGDIR/package.sh" ] || die "$PKGDIR/package.sh not found in $APP; this app is built differently and needs its own handling."
   # Where the Info.plist template lives depends on the app.
   PLIST=""
-  for p in packaging/macos/Info.plist.in assets/platforms/macos/Info.plist.in; do
+  for p in "$PKGDIR/Info.plist.in" assets/platforms/macos/Info.plist.in; do
     if [ -z "$PLIST" ] && [ -f "$p" ]; then PLIST="$p"; fi
   done
   [ -n "$PLIST" ] || die "No Info.plist.in found in $APP; this app is built differently and needs its own handling."
 
   if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
   say "Lowering the minimum macOS version to 10.15"
-  perl -pi -e 's/MACOSX_DEPLOYMENT_TARGET=11\.0/MACOSX_DEPLOYMENT_TARGET=10.15/' packaging/macos/package.sh
+  perl -pi -e 's/MACOSX_DEPLOYMENT_TARGET=11\.0/MACOSX_DEPLOYMENT_TARGET=10.15/' "$PKGDIR/package.sh"
   perl -0pi -e 's|(LSMinimumSystemVersion</key>\s*<string>)11\.0|${1}10.15|' "$PLIST"
-  grep -q 'MACOSX_DEPLOYMENT_TARGET=10.15' packaging/macos/package.sh || die "MACOSX_DEPLOYMENT_TARGET is not 10.15 in package.sh after the change. Upstream may have changed that line; look at it with: grep -n MACOSX_DEPLOYMENT_TARGET $APPDIR/packaging/macos/package.sh"
+  # NoteCraft also builds a small setup app with its own template.
+  if [ -f "$PKGDIR/Setup-Info.plist.in" ]; then
+    perl -0pi -e 's|(LSMinimumSystemVersion</key>\s*<string>)11\.0|${1}10.15|' "$PKGDIR/Setup-Info.plist.in"
+  fi
+  grep -q 'MACOSX_DEPLOYMENT_TARGET=10.15' "$PKGDIR/package.sh" || die "MACOSX_DEPLOYMENT_TARGET is not 10.15 in package.sh after the change. Upstream may have changed that line; look at it with: grep -n MACOSX_DEPLOYMENT_TARGET $APPDIR/$PKGDIR/package.sh"
   grep -A1 'LSMinimumSystemVersion' "$PLIST" | grep -q '<string>10.15</string>' || die "LSMinimumSystemVersion is not 10.15 in Info.plist.in after the change. Upstream may have changed that line."
 
   PATCH="$SCRIPT_DIR/patches/$APP.patch"
@@ -705,8 +770,8 @@ do_build() {
   fi
 
   # Some apps draw the background of the disk image with resvg (a small tool, installed with cargo).
-  if grep -q resvg packaging/macos/package.sh && ! command -v resvg >/dev/null 2>&1; then
-    RV="$(sed -n 's/^RESVG_VERSION=\([0-9][0-9.]*\).*/\1/p' packaging/macos/package.sh | head -n 1)"
+  if grep -q resvg "$PKGDIR/package.sh" && ! command -v resvg >/dev/null 2>&1; then
+    RV="$(sed -n 's/^RESVG_VERSION=\([0-9][0-9.]*\).*/\1/p' "$PKGDIR/package.sh" | head -n 1)"
     say "Installing resvg ${RV:-(latest)} (needed for the disk image; takes a few minutes)"
     if [ -n "$RV" ]; then
       cargo install resvg --locked --version "$RV" || die "Installing resvg failed (see above)."
@@ -715,7 +780,18 @@ do_build() {
     fi
   fi
 
-  trim_package_script packaging/macos/package.sh
+  if [ "$APP" = notecraft ]; then
+    # NoteCraft's packaging has no switches for the disk image or the CLI, and it needs two tools
+    # that Catalina does not bring along (Homebrew does not run here either).
+    ensure_notecraft_tools
+    # The app pins its Rust version (rust-toolchain.toml); make sure that version is installed.
+    if [ -f rust-toolchain.toml ]; then
+      say "Installing the Rust version that NoteCraft pins (rust-toolchain.toml)"
+      rustup toolchain install || die "Installing the pinned Rust version failed."
+    fi
+  else
+    trim_package_script "$PKGDIR/package.sh"
+  fi
 
   say "Building (the first build of an app takes a long time; warnings are normal)"
   # "bash" in front: some apps (MailCraft) have the script without the executable flag in git.
@@ -727,9 +803,9 @@ do_build() {
     # Cargo can print its progress bars ("Building [===>   ] 241/463: name", "Fetch [==>  ] 12%") even
     # into a pipe. The filter turns them into markers for Craftalina and keeps them out of the log.
     CARGO_TERM_PROGRESS_WHEN=always CARGO_TERM_PROGRESS_WIDTH=100 CRAFT_I18N_DIR="$WORK/craft-i18n" \
-      run_build ./packaging/macos/package.sh --arch x86_64 2>&1 | progress_filter | tee "$LOG"
+      run_build "./$PKGDIR/package.sh" --arch x86_64 2>&1 | progress_filter | tee "$LOG"
   else
-    CRAFT_I18N_DIR="$WORK/craft-i18n" run_build ./packaging/macos/package.sh --arch x86_64 2>&1 | tee "$LOG"
+    CRAFT_I18N_DIR="$WORK/craft-i18n" run_build "./$PKGDIR/package.sh" --arch x86_64 2>&1 | tee "$LOG"
   fi
   BUILD_RC="${PIPESTATUS[0]}"
   set -e
@@ -741,6 +817,23 @@ do_build() {
     else
       die_build
     fi
+  fi
+
+  if [ "$APP" = notecraft ]; then
+    # NoteCraft leaves only a disk image (dist/macos). Take the app out of it, into the folder where
+    # the other apps are found (target/macos-package).
+    NC_DMG="$(ls -t "$APPDIR"/dist/macos/NoteCraft-*-macos-x86_64.dmg 2>/dev/null | head -n 1 || true)"
+    [ -n "$NC_DMG" ] || die "The NoteCraft disk image was not found in $APPDIR/dist/macos."
+    NC_MNT="$(mktemp -d "${TMPDIR:-/tmp}/notecraft-dmg.XXXXXX")"
+    hdiutil attach -nobrowse -readonly -mountpoint "$NC_MNT" "$NC_DMG" >/dev/null || die "Opening the NoteCraft disk image failed."
+    mkdir -p "$APPDIR/target/macos-package"
+    rm -rf "$APPDIR/target/macos-package/NoteCraft.app"
+    if ! ditto "$NC_MNT/NoteCraft.app" "$APPDIR/target/macos-package/NoteCraft.app"; then
+      hdiutil detach "$NC_MNT" -quiet || true
+      die "Copying NoteCraft.app out of the disk image failed."
+    fi
+    hdiutil detach "$NC_MNT" -quiet || true
+    rmdir "$NC_MNT" 2>/dev/null || true
   fi
 
   OUT="$(find "$APPDIR/target" -maxdepth 3 -type d -name macos-package 2>/dev/null | head -n 1 || true)"
