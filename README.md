@@ -5,6 +5,11 @@ Unofficial community project that builds the Craft apps from
 affiliated with or endorsed by the original authors. The apps are made by the ArtCraft team and
 their contributors and are licensed under MIT OR Apache-2.0.
 
+Apps covered, with their status on Catalina (see the table below): AniCraft, CADCraft, Craft Anything,
+DeckCraft, DesignCraft, EffectCraft, FigCraft, FilmCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
+MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
+VectorCraft and WordCraft.
+
 This repository contains **no source code of the apps and no logos**, only `install.sh` (builds one
 app on your Mac), `app/` (the source of **Craftalina**, a small window around `install.sh`), a
 GitHub workflow (builds one app on GitHub), small patches in `patches/`, and this README. Builds are **Intel (x86_64) only**, **ad-hoc signed and not notarized**. Apple silicon Macs
