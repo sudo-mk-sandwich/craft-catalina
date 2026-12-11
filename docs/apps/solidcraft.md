@@ -1,5 +1,7 @@
 # SolidCraft on macOS 10.15 Catalina (Intel)
 
+Source code: [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft)
+
 SolidCraft is the 3D CAD app, part of the Craft app family. Officially the Craft apps need macOS 11 or newer. This page
 explains how to get SolidCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the
 unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with the ArtCraft team.

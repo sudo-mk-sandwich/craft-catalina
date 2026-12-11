@@ -1,5 +1,7 @@
 # Craft Anything on macOS 10.15 Catalina (Intel)
 
+Source code: [storytold/craft-anything](https://github.com/storytold/craft-anything)
+
 Craft Anything is the tool that explores and creates software (early alpha), part of the Craft app family. Officially the Craft apps need macOS 11 or newer. This page
 explains how to get Craft Anything running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the
 unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with the ArtCraft team.

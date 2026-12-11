@@ -1,5 +1,7 @@
 # EffectCraft on macOS 10.15 Catalina (Intel)
 
+Source code: [storytold/effectcraft](https://github.com/storytold/effectcraft)
+
 EffectCraft is the motion graphics and VFX app, part of the Craft app family. Officially the Craft apps need macOS 11 or newer. This page
 explains how to get EffectCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the
 unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with the ArtCraft team.
