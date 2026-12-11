@@ -1,9 +1,8 @@
 # PhotoCraft on macOS 10.15 Catalina (Intel)
 
-PhotoCraft, the photo library and RAW developer of the ArtCraft app suite, officially needs macOS 11
-or newer. This page explains how to get it running on **macOS 10.15 Catalina** on an Intel Mac.
-It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated
-with the ArtCraft team.
+PhotoCraft is the image editing app, part of the Craft app family. Officially the Craft apps need macOS 11 or newer. This page
+explains how to get PhotoCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the
+unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with the ArtCraft team.
 
 ## Install
 
@@ -17,15 +16,11 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-The screen color picker calls two system functions that exist only from macOS 11, and the app crashed
-on 10.15 when you used it. A small replacement (`patches/photocraft.shim.c`) answers for them on
-Catalina. Nothing else is changed; the app is built from the official source code on your Mac.
+The screen color picker calls two system functions that exist only from macOS 11, and the app crashed on 10.15 when you used it. A small replacement (`patches/photocraft.shim.c`) and a linker setting answer for them on Catalina. Nothing else is changed.
 
 ## Tested
 
-Basic tests (the app starts, documents can be opened and saved) and the screen color picker.
-Other functions are not tested. Please report problems as an
-[issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+Basic tests (the app starts, documents can be opened and saved) and the screen color picker. Other functions are not tested. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
 ## Other Craft apps on Catalina
 

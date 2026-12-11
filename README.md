@@ -121,28 +121,28 @@ Feature requests are welcome too: just open an issue.
 
 | App | Patch | Tested on Catalina |
 |---|---|---|
-| AniCraft | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
-| CADCraft | none | ✅ basic tests; double-click issue (see below) |
-| Craft Anything | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
-| DeckCraft | none | ✅ basic tests |
-| DesignCraft | none | ✅ basic tests |
-| EffectCraft | none | ✅ basic tests |
-| FigCraft | none | ✅ basic tests |
-| FilmCraft | none | ✅ basic tests |
-| GridCraft | none | ✅ basic tests |
-| LightCraft | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
-| LoopCraft | none | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
-| MailCraft | none (built from UCS-Care-Group/mailcraft; see note below) | ✅ starts and runs; no mail account set up, mail functions not tested |
-| MaterialCraft | none | ✅ basic tests; double-click issue (see below) |
-| NoteCraft | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
-| PdfCraft | none | ✅ basic tests |
-| PhotoCraft | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | ✅ basic tests, screen color picker |
-| SolidCraft | none (built from tangency-labs/solidcraft; see note below) | ✅ basic tests |
-| SoundCraft | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
-| StencilCraft | `patches/stencilcraft.shim.c` and linker setting: macOS 10.15 does not have the framework UniformTypeIdentifiers (placeholder) and the class UTType that the save and open dialogs need (the shim adds simple replacements) | ✅ basic tests; double-click issue (see below); Cmd+N, Cmd+O, Cmd+S and Cmd+Shift+S do nothing, the menu entries work (a StencilCraft bug, not related to Catalina). There is no stable release yet (only nightly builds), so it is built from the current state of the main branch, which can be unfinished |
-| TextureCraft | none | ✅ basic tests; double-click issue (see below) |
-| VectorCraft | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | ✅ builds; the screen color picker is not tested yet |
-| WordCraft | none | ✅ basic tests |
+| [AniCraft](docs/apps/anicraft.md) | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
+| [CADCraft](docs/apps/cadcraft.md) | none | ✅ basic tests; double-click issue (see below) |
+| [Craft Anything](docs/apps/craft-anything.md) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
+| [DeckCraft](docs/apps/deckcraft.md) | none | ✅ basic tests |
+| [DesignCraft](docs/apps/designcraft.md) | none | ✅ basic tests |
+| [EffectCraft](docs/apps/effectcraft.md) | none | ✅ basic tests |
+| [FigCraft](docs/apps/figcraft.md) | none | ✅ basic tests |
+| [FilmCraft](docs/apps/filmcraft.md) | none | ✅ basic tests |
+| [GridCraft](docs/apps/gridcraft.md) | none | ✅ basic tests |
+| [LightCraft](docs/apps/lightcraft.md) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
+| [LoopCraft](docs/apps/loopcraft.md) | none | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
+| [MailCraft](docs/apps/mailcraft.md) | none (built from UCS-Care-Group/mailcraft; see note below) | ✅ starts and runs; no mail account set up, mail functions not tested |
+| [MaterialCraft](docs/apps/materialcraft.md) | none | ✅ basic tests; double-click issue (see below) |
+| [NoteCraft](docs/apps/notecraft.md) | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
+| [PdfCraft](docs/apps/pdfcraft.md) | none | ✅ basic tests |
+| [PhotoCraft](docs/apps/photocraft.md) | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | ✅ basic tests, screen color picker |
+| [SolidCraft](docs/apps/solidcraft.md) | none (built from tangency-labs/solidcraft; see note below) | ✅ basic tests |
+| [SoundCraft](docs/apps/soundcraft.md) | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
+| [StencilCraft](docs/apps/stencilcraft.md) | `patches/stencilcraft.shim.c` and linker setting: macOS 10.15 does not have the framework UniformTypeIdentifiers (placeholder) and the class UTType that the save and open dialogs need (the shim adds simple replacements) | ✅ basic tests; double-click issue (see below); Cmd+N, Cmd+O, Cmd+S and Cmd+Shift+S do nothing, the menu entries work (a StencilCraft bug, not related to Catalina). There is no stable release yet (only nightly builds), so it is built from the current state of the main branch, which can be unfinished |
+| [TextureCraft](docs/apps/texturecraft.md) | none | ✅ basic tests; double-click issue (see below) |
+| [VectorCraft](docs/apps/vectorcraft.md) | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | ✅ builds; the screen color picker is not tested yet |
+| [WordCraft](docs/apps/wordcraft.md) | none | ✅ basic tests |
 
 **Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft, LoopCraft and StencilCraft the app
 starts but shows "The document ... could not be opened. ... cannot open files in the ... format".
