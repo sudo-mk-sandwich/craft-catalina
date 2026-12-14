@@ -46,7 +46,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "2D vector animation"
   "CAD and drafting"
@@ -64,6 +64,7 @@ DESCR=(
   "Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
   "PDF tool"
   "Image editing"
+  "[TESTING/PREPARATION] Screenwriting: Final Draft (.fdx) and Fountain files, PDF export (community app by NoJuanNobody)"
   "3D CAD (other authors)"
   "Digital audio workstation"
   "Stencil, vinyl and laser cut preparation (early alpha)"
@@ -74,7 +75,7 @@ DESCR=(
 # Apps that have no stable release tag (v1.2.3, without a suffix) yet and are built from the main
 # branch instead. They are not
 # in TESTED and their description says so.
-PREVIEW=" loopcraft stencilcraft "
+PREVIEW=" loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
 TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
@@ -256,6 +257,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    scriptcraft) printf '%s' "${CRAFT_SCRIPTCRAFT_URL:-https://github.com/NoJuanNobody/scriptcraft.git}" ;;
     solidcraft) printf '%s' "${CRAFT_SOLIDCRAFT_URL:-https://github.com/tangency-labs/solidcraft.git}" ;;
     *) printf '%s/%s.git' "$GIT_BASE" "$1" ;;
   esac
@@ -644,6 +646,61 @@ fmt_secs() { # fmt_secs <seconds>
   else printf '%d s' "$t"; fi
 }
 
+# ---- ScriptCraft's packaging ------------------------------------------------------------------
+# ScriptCraft has no packaging script; its release workflow builds the program with cargo and puts
+# it into an app bundle by hand. This writes the same steps for Catalina (Intel only, minimum macOS
+# 10.15) into a small script, which is then run like the packaging scripts of the other apps.
+write_scriptcraft_package_script() {
+  BUILD_SCRIPT="$WORK/tools/scriptcraft-package.sh"
+  mkdir -p "$WORK/tools"
+  cat > "$BUILD_SCRIPT" <<'EOF_SCPKG'
+set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=10.15
+echo "==> building ScriptCraft (x86_64)"
+cargo build --release --target x86_64-apple-darwin -p scriptcraft -p scriptcraft-cli
+VERSION=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
+OUT=target/macos-package
+APP="$OUT/ScriptCraft.app"
+echo "==> assembling $APP"
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp target/x86_64-apple-darwin/release/scriptcraft "$APP/Contents/MacOS/scriptcraft"
+chmod +x "$APP/Contents/MacOS/scriptcraft"
+cp target/x86_64-apple-darwin/release/scriptcraft-cli "$OUT/scriptcraft-cli"
+chmod +x "$OUT/scriptcraft-cli"
+cat > "$APP/Contents/Info.plist" <<PLIST_EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>ScriptCraft</string>
+  <key>CFBundleDisplayName</key>
+  <string>ScriptCraft</string>
+  <key>CFBundleIdentifier</key>
+  <string>com.scriptcraft.app</string>
+  <key>CFBundleVersion</key>
+  <string>${VERSION}</string>
+  <key>CFBundleShortVersionString</key>
+  <string>${VERSION}</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleExecutable</key>
+  <string>scriptcraft</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>10.15</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+</dict>
+</plist>
+PLIST_EOF
+echo "==> signing (ad hoc)"
+codesign --force --deep --sign - "$APP"
+codesign --force --sign - "$OUT/scriptcraft-cli"
+echo "==> done: $APP"
+EOF_SCPKG
+}
+
 do_build() {
   local started=$SECONDS
   if [ "$(uname -m)" != "x86_64" ]; then
@@ -701,27 +758,36 @@ do_build() {
       ;;
   esac
 
+  # ScriptCraft (from another maker) has no packaging script: it is built with cargo and the app
+  # bundle is assembled by a small script that this script writes (write_scriptcraft_package_script).
   # NoteCraft (from another maker) keeps its packaging in packaging/OSX; the others in packaging/macos.
   PKGDIR=packaging/macos
   if [ "$APP" = notecraft ]; then PKGDIR=packaging/OSX; fi
-  [ -f "$PKGDIR/package.sh" ] || die "$PKGDIR/package.sh not found in $APP; this app is built differently and needs its own handling."
-  # Where the Info.plist template lives depends on the app.
-  PLIST=""
-  for p in "$PKGDIR/Info.plist.in" assets/platforms/macos/Info.plist.in; do
-    if [ -z "$PLIST" ] && [ -f "$p" ]; then PLIST="$p"; fi
-  done
-  [ -n "$PLIST" ] || die "No Info.plist.in found in $APP; this app is built differently and needs its own handling."
-
+  if [ "$APP" = scriptcraft ]; then PKGDIR=""; fi
   if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
-  say "Lowering the minimum macOS version to 10.15"
-  perl -pi -e 's/MACOSX_DEPLOYMENT_TARGET=11\.0/MACOSX_DEPLOYMENT_TARGET=10.15/' "$PKGDIR/package.sh"
-  perl -0pi -e 's|(LSMinimumSystemVersion</key>\s*<string>)11\.0|${1}10.15|' "$PLIST"
-  # NoteCraft also builds a small setup app with its own template.
-  if [ -f "$PKGDIR/Setup-Info.plist.in" ]; then
-    perl -0pi -e 's|(LSMinimumSystemVersion</key>\s*<string>)11\.0|${1}10.15|' "$PKGDIR/Setup-Info.plist.in"
+  BUILD_SCRIPT=""
+  if [ -n "$PKGDIR" ]; then
+    [ -f "$PKGDIR/package.sh" ] || die "$PKGDIR/package.sh not found in $APP; this app is built differently and needs its own handling."
+    # Where the Info.plist template lives depends on the app.
+    PLIST=""
+    for p in "$PKGDIR/Info.plist.in" assets/platforms/macos/Info.plist.in; do
+      if [ -z "$PLIST" ] && [ -f "$p" ]; then PLIST="$p"; fi
+    done
+    [ -n "$PLIST" ] || die "No Info.plist.in found in $APP; this app is built differently and needs its own handling."
+
+    say "Lowering the minimum macOS version to 10.15"
+    perl -pi -e 's/MACOSX_DEPLOYMENT_TARGET=11\.0/MACOSX_DEPLOYMENT_TARGET=10.15/' "$PKGDIR/package.sh"
+    perl -0pi -e 's|(LSMinimumSystemVersion</key>\s*<string>)11\.0|${1}10.15|' "$PLIST"
+    # NoteCraft also builds a small setup app with its own template.
+    if [ -f "$PKGDIR/Setup-Info.plist.in" ]; then
+      perl -0pi -e 's|(LSMinimumSystemVersion</key>\s*<string>)11\.0|${1}10.15|' "$PKGDIR/Setup-Info.plist.in"
+    fi
+    grep -q 'MACOSX_DEPLOYMENT_TARGET=10.15' "$PKGDIR/package.sh" || die "MACOSX_DEPLOYMENT_TARGET is not 10.15 in package.sh after the change. Upstream may have changed that line; look at it with: grep -n MACOSX_DEPLOYMENT_TARGET $APPDIR/$PKGDIR/package.sh"
+    grep -A1 'LSMinimumSystemVersion' "$PLIST" | grep -q '<string>10.15</string>' || die "LSMinimumSystemVersion is not 10.15 in Info.plist.in after the change. Upstream may have changed that line."
+    BUILD_SCRIPT="./$PKGDIR/package.sh"
+  else
+    write_scriptcraft_package_script
   fi
-  grep -q 'MACOSX_DEPLOYMENT_TARGET=10.15' "$PKGDIR/package.sh" || die "MACOSX_DEPLOYMENT_TARGET is not 10.15 in package.sh after the change. Upstream may have changed that line; look at it with: grep -n MACOSX_DEPLOYMENT_TARGET $APPDIR/$PKGDIR/package.sh"
-  grep -A1 'LSMinimumSystemVersion' "$PLIST" | grep -q '<string>10.15</string>' || die "LSMinimumSystemVersion is not 10.15 in Info.plist.in after the change. Upstream may have changed that line."
 
   PATCH="$SCRIPT_DIR/patches/$APP.patch"
   if [ -f "$PATCH" ]; then
@@ -770,7 +836,7 @@ do_build() {
   fi
 
   # Some apps draw the background of the disk image with resvg (a small tool, installed with cargo).
-  if grep -q resvg "$PKGDIR/package.sh" && ! command -v resvg >/dev/null 2>&1; then
+  if [ -n "$PKGDIR" ] && grep -q resvg "$PKGDIR/package.sh" && ! command -v resvg >/dev/null 2>&1; then
     RV="$(sed -n 's/^RESVG_VERSION=\([0-9][0-9.]*\).*/\1/p' "$PKGDIR/package.sh" | head -n 1)"
     say "Installing resvg ${RV:-(latest)} (needed for the disk image; takes a few minutes)"
     if [ -n "$RV" ]; then
@@ -789,7 +855,7 @@ do_build() {
       say "Installing the Rust version that NoteCraft pins (rust-toolchain.toml)"
       rustup toolchain install || die "Installing the pinned Rust version failed."
     fi
-  else
+  elif [ -n "$PKGDIR" ]; then
     trim_package_script "$PKGDIR/package.sh"
   fi
 
@@ -803,9 +869,9 @@ do_build() {
     # Cargo can print its progress bars ("Building [===>   ] 241/463: name", "Fetch [==>  ] 12%") even
     # into a pipe. The filter turns them into markers for Craftalina and keeps them out of the log.
     CARGO_TERM_PROGRESS_WHEN=always CARGO_TERM_PROGRESS_WIDTH=100 CRAFT_I18N_DIR="$WORK/craft-i18n" \
-      run_build "./$PKGDIR/package.sh" --arch x86_64 2>&1 | progress_filter | tee "$LOG"
+      run_build "$BUILD_SCRIPT" --arch x86_64 2>&1 | progress_filter | tee "$LOG"
   else
-    CRAFT_I18N_DIR="$WORK/craft-i18n" run_build "./$PKGDIR/package.sh" --arch x86_64 2>&1 | tee "$LOG"
+    CRAFT_I18N_DIR="$WORK/craft-i18n" run_build "$BUILD_SCRIPT" --arch x86_64 2>&1 | tee "$LOG"
   fi
   BUILD_RC="${PIPESTATUS[0]}"
   set -e

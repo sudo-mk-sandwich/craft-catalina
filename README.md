@@ -7,7 +7,7 @@ their contributors and are licensed under MIT OR Apache-2.0.
 
 Apps covered, with their status on Catalina (see the table below): AniCraft, CADCraft, Craft Anything,
 DeckCraft, DesignCraft, EffectCraft, FigCraft, FilmCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
-MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
+MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
 This repository contains **no source code of the apps and no logos**, only `install.sh` (builds one
@@ -137,6 +137,7 @@ Feature requests are welcome too: just open an issue.
 | [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
 | [PdfCraft](docs/apps/pdfcraft.md)<br>([Source](https://github.com/storytold/pdfcraft)) | none | ✅ basic tests |
 | [PhotoCraft](docs/apps/photocraft.md)<br>([Source](https://github.com/storytold/photocraft)) | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | ✅ basic tests, screen color picker |
+| ScriptCraft<br>([Source](https://github.com/NoJuanNobody/scriptcraft)) | none (built from NoJuanNobody/scriptcraft; see note below) | **in preparation**: not tested yet. There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [SolidCraft](docs/apps/solidcraft.md)<br>([Source](https://github.com/tangency-labs/solidcraft)) | none (built from tangency-labs/solidcraft; see note below) | ✅ basic tests |
 | [SoundCraft](docs/apps/soundcraft.md)<br>([Source](https://github.com/storytold/soundcraft)) | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
 | [StencilCraft](docs/apps/stencilcraft.md)<br>([Source](https://github.com/storytold/stencilcraft)) | `patches/stencilcraft.shim.c` and linker setting: macOS 10.15 does not have the framework UniformTypeIdentifiers (placeholder) and the class UTType that the save and open dialogs need (the shim adds simple replacements) | ✅ basic tests; double-click issue (see below); Cmd+N, Cmd+O, Cmd+S and Cmd+Shift+S do nothing, the menu entries work (a StencilCraft bug, not related to Catalina). There is no stable release yet (only nightly builds), so it is built from the current state of the main branch, which can be unfinished |
@@ -173,7 +174,14 @@ has no switches for the disk image or the CLI), so the script handles it separat
 tools `jq` and `cmake`. Homebrew does not run on Catalina, so the script fetches them itself into its
 build folder, if they are missing (the official cmake download, about 78 MB, checked against a
 fixed checksum; for jq a small stand-in that can read the one value the packaging needs). Nothing is
-installed on your system. It then installs the Rust version the project pins, builds the Intel disk image and takes `NoteCraft.app` out of it. 
+installed on your system. It then installs the Rust version the project pins, builds the Intel disk image and takes `NoteCraft.app` out of it.
+
+**ScriptCraft** is a screenwriting app (Final Draft `.fdx` and Fountain files, PDF export) by
+[NoJuanNobody](https://github.com/NoJuanNobody/scriptcraft) (MIT or Apache-2.0), written in Rust like the Craft apps. It has no
+packaging script, so the script builds it with cargo (Intel only) and puts the program into an app
+bundle itself, the same way the project's release workflow does, with the minimum macOS version set to
+10.15. The command line tool `scriptcraft-cli` is placed next to the app. It is **in preparation**:
+not tested on Catalina yet.
 
 ## Build on GitHub (no Mac needed)
 
