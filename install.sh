@@ -761,6 +761,8 @@ fi
 # 2. The program, without the AI features (features: videos, HEIC, AVIF)
 echo "==> building AlbumCraft (x86_64)"
 export PKG_CONFIG_PATH_x86_64_apple_darwin="$PWD/$FF/lib/pkgconfig"
+# keep the function names in the program (temporary, to read crash reports)
+export CARGO_PROFILE_RELEASE_STRIP=none
 cargo build --release --locked --target x86_64-apple-darwin -p albumcraft --no-default-features --features video,heif,avif
 
 # 3. The app bundle (the steps of the project's release workflow, without the disk image)
