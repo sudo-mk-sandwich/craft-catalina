@@ -1,14 +1,21 @@
 # Used by install.sh only (copied to .cargo/config.toml of the app before the build).
+# The path in rustflags is filled in by install.sh (it builds the file it points to).
 #
-# AlbumCraft plays and records nothing itself, but its audio library (cpal, through rodio) also
-# knows the system-audio capture of macOS 14.2 and newer (AudioHardwareCreateProcessTap,
-# AudioHardwareDestroyProcessTap). macOS 10.15 does not have these two functions, and the linker
-# stops with "Undefined symbols". With -U they are looked up only when they are called (which
-# AlbumCraft never does on its own), the same as for AniCraft and SoundCraft.
+# AlbumCraft needs two things that macOS 10.15 does not do for it:
 #
-# The GitHub workflow does not need this file: its runner has a newer SDK.
+# 1. Its audio library (cpal, through rodio) knows the system-audio capture of macOS 14.2 and newer
+#    (AudioHardwareCreateProcessTap, AudioHardwareDestroyProcessTap); Catalina does not have these
+#    two functions, and the linker stops with "Undefined symbols". patches/albumcraft.shim.c
+#    provides stand-ins that answer "not supported". AlbumCraft never uses that capture.
+# 2. With the minimum macOS version 10.15, the compiler starts a function with a large stack frame
+#    by calling ___chkstk_darwin. That call is bound only when it is first made (lazy binding),
+#    and on Catalina this crashes with a "stack_not_16_byte_aligned_error" in libdyld when the
+#    stack happens to be misaligned at that moment (it showed up as a crash of a worker thread
+#    right after the start). -bind_at_load binds everything when the program starts instead.
+#
+# The GitHub workflow does not need this file: its runner has a newer SDK and macOS 13.4 as the minimum.
 [target.x86_64-apple-darwin]
 rustflags = [
-  "-C", "link-arg=-Wl,-U,_AudioHardwareCreateProcessTap",
-  "-C", "link-arg=-Wl,-U,_AudioHardwareDestroyProcessTap",
+  "-C", "link-arg=-Wl,-bind_at_load",
+  "-C", "link-arg=@SHIM_OBJ@",
 ]
