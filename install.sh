@@ -738,7 +738,7 @@ F=packaging/ffmpeg/build.sh
 [ -f "$F" ] || { echo "error: $F not found" >&2; exit 1; }
 
 # 1. The FFmpeg libraries (kept between builds as long as build.sh stays the same)
-STAMP="$(shasum -a 256 "$F" | cut -d' ' -f1)"
+STAMP="$(shasum -a 256 "$F" | cut -d' ' -f1)-bal1"
 if [ -f "$FF/lib/libavformat.dylib" ] && [ "$(cat "$FF/stamp" 2>/dev/null)" = "$STAMP" ]; then
   echo "==> FFmpeg libraries: already built"
 else
@@ -749,10 +749,14 @@ else
   check 'Denable_docs=false'
   check '--disable-everything'
   check HAVE_X86ASM
+  check "RPATH_FLAGS='-Wl,-rpath,@loader_path'"
   perl -pi -e 's/^MACOS_MIN=13\.4/MACOS_MIN=10.15/' "$F"
+  # bind every system function when a library is loaded, not at its first call (lazy binding crashes on Catalina, see patches/albumcraft.cargo-config.toml)
+  perl -pi -e "s/RPATH_FLAGS='-Wl,-rpath,\\@loader_path'/RPATH_FLAGS='-Wl,-rpath,\\@loader_path -Wl,-bind_at_load'/" "$F"
+  export LDFLAGS="-Wl,-bind_at_load"
   perl -ni -e 'print unless /tools\+=\(nasm\)/ || /HAVE_X86ASM/' "$F"
   perl -pi -e 's/-Denable_docs=false/-Denable_docs=false -Denable_asm=false/; s/--disable-everything \\/--disable-everything --disable-x86asm \\/' "$F"
-  grep -q 'MACOS_MIN=10.15' "$F" && grep -q -- '--disable-x86asm' "$F" && grep -q 'enable_asm=false' "$F" || { echo "error: the changes to build.sh did not work" >&2; exit 1; }
+  grep -q 'MACOS_MIN=10.15' "$F" && grep -q -- '-Wl,-bind_at_load' "$F" && grep -q -- '--disable-x86asm' "$F" && grep -q 'enable_asm=false' "$F" || { echo "error: the changes to build.sh did not work" >&2; exit 1; }
   echo "==> building the FFmpeg libraries (5 to 15 minutes)"
   bash "$F" --jobs "$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
   printf '%s' "$STAMP" > "$FF/stamp"
@@ -798,6 +802,10 @@ done
 # leave out the build folder's rpath (only for cargo run / cargo test)
 for p in $(otool -l "$bin" | awk '$1 == "cmd" && $2 == "LC_RPATH" {getline; getline; print $2}'); do
   case "$p" in @*) ;; *) install_name_tool -delete_rpath "$p" "$bin" ;; esac
+done
+echo "==> checking that everything is bound at start (BINDATLOAD)"
+for f in "$bin" "$APP"/Contents/Frameworks/*.dylib; do
+  if otool -hv "$f" | grep -q BINDATLOAD; then echo "ok:      $(basename "$f")"; else echo "MISSING: $(basename "$f")"; fi
 done
 echo "==> signing (ad hoc)"
 codesign --force --deep --sign - "$APP"
