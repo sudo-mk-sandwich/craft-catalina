@@ -121,7 +121,7 @@ Feature requests are welcome too: just open an issue.
 
 | App | Patch | Tested on Catalina |
 |---|---|---|
-| AlbumCraft<br>([Source](https://github.com/kbarni/AlbumCraft)) | none (built from kbarni/AlbumCraft, without the AI features; see note below) | **in preparation**: not tested yet. The FFmpeg libraries for videos build on Catalina (Intel, minimum macOS 10.15) |
+| AlbumCraft<br>([Source](https://github.com/kbarni/AlbumCraft)) | linker setting `patches/albumcraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used, same as AniCraft and SoundCraft). Built from kbarni/AlbumCraft without the AI features; see note below | **in preparation**: not tested yet. The FFmpeg libraries for videos build on Catalina (Intel, minimum macOS 10.15) |
 | [AniCraft](docs/apps/anicraft.md)<br>([Source](https://github.com/storytold/anicraft)) | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
 | [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | none | ✅ basic tests; double-click issue (see below) |
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |

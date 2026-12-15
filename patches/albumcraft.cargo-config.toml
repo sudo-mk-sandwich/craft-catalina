@@ -1,0 +1,14 @@
+# Used by install.sh only (copied to .cargo/config.toml of the app before the build).
+#
+# AlbumCraft plays and records nothing itself, but its audio library (cpal, through rodio) also
+# knows the system-audio capture of macOS 14.2 and newer (AudioHardwareCreateProcessTap,
+# AudioHardwareDestroyProcessTap). macOS 10.15 does not have these two functions, and the linker
+# stops with "Undefined symbols". With -U they are looked up only when they are called (which
+# AlbumCraft never does on its own), the same as for AniCraft and SoundCraft.
+#
+# The GitHub workflow does not need this file: its runner has a newer SDK.
+[target.x86_64-apple-darwin]
+rustflags = [
+  "-C", "link-arg=-Wl,-U,_AudioHardwareCreateProcessTap",
+  "-C", "link-arg=-Wl,-U,_AudioHardwareDestroyProcessTap",
+]

@@ -889,6 +889,7 @@ do_build() {
     grep -A1 'LSMinimumSystemVersion' "$PLIST" | grep -q '<string>10.15</string>' || die "LSMinimumSystemVersion is not 10.15 in Info.plist.in after the change. Upstream may have changed that line."
     BUILD_SCRIPT="./$PKGDIR/package.sh"
   else
+    say "Lowering the minimum macOS version to 10.15"
     if [ "$APP" = albumcraft ]; then write_albumcraft_package_script; else write_scriptcraft_package_script; fi
   fi
 
@@ -926,6 +927,8 @@ do_build() {
     sed -e "s|@STUBS_DIR@|$STUBS|g" -e "s|@SHIM_OBJ@|$STUBS/shim.o|g" "$CFG" > "$STUBS/cargo-config.toml"
     CFG="$STUBS/cargo-config.toml"
     mkdir -p .cargo
+    # A config file that is not part of the app (ignored by git, left by an earlier run of this script) is ours: replace it.
+    if [ -f .cargo/config.toml ] && ! git ls-files --error-unmatch .cargo/config.toml >/dev/null 2>&1; then rm -f .cargo/config.toml; fi
     if [ -f .cargo/config.toml ]; then
       # The app has its own cargo config (for example an alias): add ours after it.
       if grep -q 'target.x86_64-apple-darwin' .cargo/config.toml; then
