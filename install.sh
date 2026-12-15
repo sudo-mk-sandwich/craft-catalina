@@ -46,8 +46,9 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
+  "[TESTING/PREPARATION] Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
   "CAD and drafting"
   "Software exploration and creation (early alpha)"
@@ -257,6 +258,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    albumcraft) printf '%s' "${CRAFT_ALBUMCRAFT_URL:-https://github.com/kbarni/AlbumCraft.git}" ;;
     scriptcraft) printf '%s' "${CRAFT_SCRIPTCRAFT_URL:-https://github.com/NoJuanNobody/scriptcraft.git}" ;;
     solidcraft) printf '%s' "${CRAFT_SOLIDCRAFT_URL:-https://github.com/tangency-labs/solidcraft.git}" ;;
     *) printf '%s/%s.git' "$GIT_BASE" "$1" ;;
@@ -701,6 +703,107 @@ echo "==> done: $APP"
 EOF_SCPKG
 }
 
+# ---- AlbumCraft's build tools and packaging -----------------------------------------------------
+# AlbumCraft plays videos through FFmpeg libraries that its own script (packaging/ffmpeg/build.sh)
+# builds: for Apple silicon and macOS 13.4, with Homebrew tools (Homebrew does not run on Catalina).
+# Here the tools meson, ninja and pkgconf come from pip into the build folder (nothing is installed
+# on the system), and the script is adapted by the packaging script below. The AI features (ONNX
+# Runtime, prebuilt only for macOS 13.4 and newer) are left out.
+ensure_albumcraft_tools() {
+  local venv="$WORK/tools/venv"
+  command -v python3 >/dev/null 2>&1 || die "python3 is needed (it comes with the Xcode command-line tools)."
+  if [ ! -x "$venv/bin/meson" ] || [ ! -x "$venv/bin/ninja" ] || [ ! -x "$venv/bin/pkgconf" ]; then
+    say "Installing the build tools meson, ninja and pkgconf (pip, into $venv)"
+    mkdir -p "$WORK/tools"
+    python3 -m venv "$venv" || die "python3 -m venv failed."
+    "$venv/bin/python" -m pip install --quiet "meson==1.4.2" ninja "pkgconf==2.2.0.post0" || die "Installing the build tools with pip failed (see above)."
+  fi
+  if [ ! -x "$venv/bin/pkg-config" ]; then
+    printf '#!/bin/sh\nexec "%s/bin/pkgconf" "$@"\n' "$venv" > "$venv/bin/pkg-config"
+    chmod +x "$venv/bin/pkg-config"
+  fi
+  PATH="$venv/bin:$PATH"
+  export PATH
+  pkg-config --version >/dev/null 2>&1 || die "pkgconf does not run on this Mac."
+}
+
+write_albumcraft_package_script() {
+  BUILD_SCRIPT="$WORK/tools/albumcraft-package.sh"
+  mkdir -p "$WORK/tools"
+  cat > "$BUILD_SCRIPT" <<'EOF_ACPKG'
+set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=10.15
+FF=.tools/ffmpeg/macos-x86_64
+F=packaging/ffmpeg/build.sh
+[ -f "$F" ] || { echo "error: $F not found" >&2; exit 1; }
+
+# 1. The FFmpeg libraries (kept between builds as long as build.sh stays the same)
+STAMP="$(shasum -a 256 "$F" | cut -d' ' -f1)"
+if [ -f "$FF/lib/libavformat.dylib" ] && [ "$(cat "$FF/stamp" 2>/dev/null)" = "$STAMP" ]; then
+  echo "==> FFmpeg libraries: already built"
+else
+  echo "==> adapting $F for Catalina (minimum macOS 10.15, without nasm)"
+  check() { grep -q -- "$1" "$F" || { echo "error: build.sh has changed upstream: '$1' not found. Please open an issue." >&2; exit 1; }; }
+  check '^MACOS_MIN=13.4'
+  check 'tools+=(nasm)'
+  check 'Denable_docs=false'
+  check '--disable-everything'
+  check HAVE_X86ASM
+  perl -pi -e 's/^MACOS_MIN=13\.4/MACOS_MIN=10.15/' "$F"
+  perl -ni -e 'print unless /tools\+=\(nasm\)/ || /HAVE_X86ASM/' "$F"
+  perl -pi -e 's/-Denable_docs=false/-Denable_docs=false -Denable_asm=false/; s/--disable-everything \\/--disable-everything --disable-x86asm \\/' "$F"
+  grep -q 'MACOS_MIN=10.15' "$F" && grep -q -- '--disable-x86asm' "$F" && grep -q 'enable_asm=false' "$F" || { echo "error: the changes to build.sh did not work" >&2; exit 1; }
+  echo "==> building the FFmpeg libraries (5 to 15 minutes)"
+  bash "$F" --jobs "$(sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+  printf '%s' "$STAMP" > "$FF/stamp"
+fi
+
+# 2. The program, without the AI features (features: videos, HEIC, AVIF)
+echo "==> building AlbumCraft (x86_64)"
+export PKG_CONFIG_PATH_x86_64_apple_darwin="$PWD/$FF/lib/pkgconfig"
+cargo build --release --locked --target x86_64-apple-darwin -p albumcraft --no-default-features --features video,heif,avif
+
+# 3. The app bundle (the steps of the project's release workflow, without the disk image)
+VERSION=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
+OUT=target/macos-package
+APP="$OUT/AlbumCraft.app"
+echo "==> assembling $APP"
+rm -r -f "$APP" albumcraft.iconset
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
+cp target/x86_64-apple-darwin/release/albumcraft "$APP/Contents/MacOS/"
+sed "s/@VERSION@/${VERSION}/g" packaging/macos/Info.plist > "$APP/Contents/Info.plist"
+perl -0pi -e 's|(LSMinimumSystemVersion</key><string>)13\.4|${1}10.15|' "$APP/Contents/Info.plist"
+grep -q '<key>LSMinimumSystemVersion</key><string>10.15</string>' "$APP/Contents/Info.plist" || { echo "error: LSMinimumSystemVersion is not 10.15 after the change; upstream may have changed Info.plist" >&2; exit 1; }
+mkdir albumcraft.iconset
+for s in 16 32 128 256 512; do
+  sips -z $s $s assets/app-icon/albumcraft-1024.png --out "albumcraft.iconset/icon_${s}x${s}.png" > /dev/null
+  d=$((s * 2))
+  sips -z $d $d assets/app-icon/albumcraft-1024.png --out "albumcraft.iconset/icon_${s}x${s}@2x.png" > /dev/null
+done
+iconutil -c icns albumcraft.iconset -o "$APP/Contents/Resources/albumcraft.icns"
+rm -r -f albumcraft.iconset
+cp README.md LICENSE-MIT LICENSE-APACHE NOTICE "$APP/Contents/Resources/"
+bin="$APP/Contents/MacOS/albumcraft"
+for f in "$FF"/lib/*.dylib; do
+  [ -L "$f" ] && continue
+  name=$(otool -D "$f" | tail -1)
+  cp "$f" "$APP/Contents/Frameworks/${name#@rpath/}"
+done
+cp "$FF"/share/licenses/* "$APP/Contents/Resources/"
+for lib in $(otool -L "$bin" | awk '$1 ~ /^@rpath\// {print $1}'); do
+  [ -f "$APP/Contents/Frameworks/${lib#@rpath/}" ] || { echo "error: the program needs $lib, which is not in the app" >&2; exit 1; }
+done
+# leave out the build folder's rpath (only for cargo run / cargo test)
+for p in $(otool -l "$bin" | awk '$1 == "cmd" && $2 == "LC_RPATH" {getline; getline; print $2}'); do
+  case "$p" in @*) ;; *) install_name_tool -delete_rpath "$p" "$bin" ;; esac
+done
+echo "==> signing (ad hoc)"
+codesign --force --deep --sign - "$APP"
+"$bin" --version
+echo "==> done: $APP"
+EOF_ACPKG
+}
+
 do_build() {
   local started=$SECONDS
   if [ "$(uname -m)" != "x86_64" ]; then
@@ -758,12 +861,12 @@ do_build() {
       ;;
   esac
 
-  # ScriptCraft (from another maker) has no packaging script: it is built with cargo and the app
+  # ScriptCraft and AlbumCraft (from other makers) have no packaging script: it is built with cargo and the app
   # bundle is assembled by a small script that this script writes (write_scriptcraft_package_script).
   # NoteCraft (from another maker) keeps its packaging in packaging/OSX; the others in packaging/macos.
   PKGDIR=packaging/macos
   if [ "$APP" = notecraft ]; then PKGDIR=packaging/OSX; fi
-  if [ "$APP" = scriptcraft ]; then PKGDIR=""; fi
+  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ]; then PKGDIR=""; fi
   if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
   BUILD_SCRIPT=""
   if [ -n "$PKGDIR" ]; then
@@ -786,7 +889,7 @@ do_build() {
     grep -A1 'LSMinimumSystemVersion' "$PLIST" | grep -q '<string>10.15</string>' || die "LSMinimumSystemVersion is not 10.15 in Info.plist.in after the change. Upstream may have changed that line."
     BUILD_SCRIPT="./$PKGDIR/package.sh"
   else
-    write_scriptcraft_package_script
+    if [ "$APP" = albumcraft ]; then write_albumcraft_package_script; else write_scriptcraft_package_script; fi
   fi
 
   PATCH="$SCRIPT_DIR/patches/$APP.patch"
@@ -858,6 +961,8 @@ do_build() {
   elif [ -n "$PKGDIR" ]; then
     trim_package_script "$PKGDIR/package.sh"
   fi
+
+  if [ "$APP" = albumcraft ]; then ensure_albumcraft_tools; fi
 
   say "Building (the first build of an app takes a long time; warnings are normal)"
   # "bash" in front: some apps (MailCraft) have the script without the executable flag in git.

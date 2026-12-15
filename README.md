@@ -5,7 +5,7 @@ Unofficial community project that builds the Craft apps from
 affiliated with or endorsed by the original authors. The apps are made by the ArtCraft team and
 their contributors and are licensed under MIT OR Apache-2.0.
 
-Apps covered, with their status on Catalina (see the table below): AniCraft, CADCraft, Craft Anything,
+Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, CADCraft, Craft Anything,
 DeckCraft, DesignCraft, EffectCraft, FigCraft, FilmCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
@@ -121,6 +121,7 @@ Feature requests are welcome too: just open an issue.
 
 | App | Patch | Tested on Catalina |
 |---|---|---|
+| AlbumCraft<br>([Source](https://github.com/kbarni/AlbumCraft)) | none (built from kbarni/AlbumCraft, without the AI features; see note below) | **in preparation**: not tested yet. The FFmpeg libraries for videos build on Catalina (Intel, minimum macOS 10.15) |
 | [AniCraft](docs/apps/anicraft.md)<br>([Source](https://github.com/storytold/anicraft)) | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
 | [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | none | ✅ basic tests; double-click issue (see below) |
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
@@ -183,6 +184,18 @@ bundle itself, the same way the project's release workflow does, with the minimu
 10.15. The command line tool `scriptcraft-cli` is placed next to the app. ScriptCraft does not declare
 the file types it opens, so macOS cannot link `.fountain` and `.fdx` files to it by itself (in the
 Finder: Get Info > Open with > ScriptCraft).
+
+**AlbumCraft** is a photo and video organizer with a non-destructive editor by
+[kbarni](https://github.com/kbarni/AlbumCraft) (MIT or Apache-2.0). The project releases it for
+Apple silicon and macOS 13.4 only, so the script does more here than for the other apps: it builds
+the FFmpeg libraries for videos itself (the project's own script, adapted: minimum macOS 10.15, and
+without the x86 assembly code, which makes decoding slower), gets the needed build tools meson,
+ninja and pkgconf from pip into its build folder (Homebrew does not run on Catalina; nothing is
+installed on your system), builds the program with cargo and puts it into an app bundle. **The AI
+features (smart search, tag suggestions, finding faces) are not included:** they need ONNX Runtime,
+which is only available for macOS 13.4 and newer. Everything else, including videos, is built. It is
+**in preparation**: not tested on Catalina yet. AlbumCraft's own update check offers the Apple
+silicon download; update with this script (or Craftalina) instead.
 
 ## Build on GitHub (no Mac needed)
 
