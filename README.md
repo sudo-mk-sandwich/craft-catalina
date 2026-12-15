@@ -121,7 +121,7 @@ Feature requests are welcome too: just open an issue.
 
 | App | Patch | Tested on Catalina |
 |---|---|---|
-| AlbumCraft<br>([Source](https://github.com/kbarni/AlbumCraft)) | `patches/albumcraft.shim.c` and linker setting: the audio library knows the system-audio capture of macOS 14.2+ (the shim answers "not supported" for its two functions), and the program binds all system functions at start (on Catalina, a worker thread crashed otherwise). Built from kbarni/AlbumCraft without the AI features; see note below | **in preparation**: not tested yet. The FFmpeg libraries for videos build on Catalina (Intel, minimum macOS 10.15) |
+| [AlbumCraft](docs/apps/albumcraft.md)<br>([Source](https://github.com/kbarni/AlbumCraft)) | `patches/albumcraft.shim.c` and linker setting: the audio library knows the system-audio capture of macOS 14.2+ (the shim answers "not supported" for its two functions), and the libraries bind all system functions at start (a worker thread crashed on Catalina otherwise). Built without the AI features; see note below | ✅ builds, basic tests (library, editor, export, videos with sound, slideshow); no AI features |
 | [AniCraft](docs/apps/anicraft.md)<br>([Source](https://github.com/storytold/anicraft)) | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
 | [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | none | ✅ basic tests; double-click issue (see below) |
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
@@ -193,8 +193,7 @@ without the x86 assembly code, which makes decoding slower), gets the needed bui
 ninja and pkgconf from pip into its build folder (Homebrew does not run on Catalina; nothing is
 installed on your system), builds the program with cargo and puts it into an app bundle. **The AI
 features (smart search, tag suggestions, finding faces) are not included:** they need ONNX Runtime,
-which is only available for macOS 13.4 and newer. Everything else, including videos, is built. It is
-**in preparation**: not tested on Catalina yet. AlbumCraft's own update check offers the Apple
+which is only available for macOS 13.4 and newer. Everything else, including videos, is built and tested. AlbumCraft's own update check offers the Apple
 silicon download; update with this script (or Craftalina) instead.
 
 ## Build on GitHub (no Mac needed)

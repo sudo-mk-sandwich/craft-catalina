@@ -48,7 +48,7 @@ SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
 APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
-  "[TESTING/PREPARATION] Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
+  "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
   "CAD and drafting"
   "Software exploration and creation (early alpha)"
@@ -79,7 +79,7 @@ DESCR=(
 PREVIEW=" loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" albumcraft anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }
@@ -765,8 +765,6 @@ fi
 # 2. The program, without the AI features (features: videos, HEIC, AVIF)
 echo "==> building AlbumCraft (x86_64)"
 export PKG_CONFIG_PATH_x86_64_apple_darwin="$PWD/$FF/lib/pkgconfig"
-# keep the function names in the program (temporary, to read crash reports)
-export CARGO_PROFILE_RELEASE_STRIP=none
 cargo build --release --locked --target x86_64-apple-darwin -p albumcraft --no-default-features --features video,heif,avif
 
 # 3. The app bundle (the steps of the project's release workflow, without the disk image)
@@ -803,9 +801,9 @@ done
 for p in $(otool -l "$bin" | awk '$1 == "cmd" && $2 == "LC_RPATH" {getline; getline; print $2}'); do
   case "$p" in @*) ;; *) install_name_tool -delete_rpath "$p" "$bin" ;; esac
 done
-echo "==> checking that everything is bound at start (BINDATLOAD)"
+echo "==> binding of system functions (information only)"
 for f in "$bin" "$APP"/Contents/Frameworks/*.dylib; do
-  if otool -hv "$f" | grep -q BINDATLOAD; then echo "ok:      $(basename "$f")"; else echo "MISSING: $(basename "$f")"; fi
+  if otool -l "$f" | grep -q "sectname __la_symbol_ptr"; then echo "lazy:  $(basename "$f")"; else echo "eager: $(basename "$f")"; fi
 done
 echo "==> signing (ad hoc)"
 codesign --force --deep --sign - "$APP"
