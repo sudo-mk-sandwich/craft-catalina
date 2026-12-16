@@ -130,7 +130,7 @@ Feature requests are welcome too: just open an issue.
 | [EffectCraft](docs/apps/effectcraft.md)<br>([Source](https://github.com/storytold/effectcraft)) | none | ✅ basic tests |
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
-| [FontCraft](docs/apps/fontcraft.md)<br>([Source](https://github.com/storytold/fontcraft)) | none | **in preparation**: not tested yet. There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
+| [FontCraft](docs/apps/fontcraft.md)<br>([Source](https://github.com/storytold/fontcraft)) | none | ✅ builds, basic tests (download and activation of fonts). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |
 | [LightCraft](docs/apps/lightcraft.md)<br>([Source](https://github.com/storytold/lightcraft)) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
 | [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | none | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |

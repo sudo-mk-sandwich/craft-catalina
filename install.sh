@@ -57,7 +57,7 @@ DESCR=(
   "Motion graphics and VFX"
   "Interface design and prototyping"
   "Video editing"
-  "[TESTING/PREPARATION] Font manager: organize, compare and activate fonts, install Google Fonts and Noto"
+  "Font manager: organize, compare and activate fonts, install Google Fonts and Noto"
   "Spreadsheets and data analysis"
   "Photo library and RAW developer"
   "Music workstation: beats, patterns and songs (early alpha)"
@@ -80,7 +80,7 @@ DESCR=(
 PREVIEW=" fontcraft loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" albumcraft anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" albumcraft anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }
