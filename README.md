@@ -6,7 +6,7 @@ affiliated with or endorsed by the original authors. The apps are made by the Ar
 their contributors and are licensed under MIT OR Apache-2.0.
 
 Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, CADCraft, Craft Anything,
-DeckCraft, DesignCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
+DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
@@ -127,6 +127,7 @@ Feature requests are welcome too: just open an issue.
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
 | [DeckCraft](docs/apps/deckcraft.md)<br>([Source](https://github.com/storytold/deckcraft)) | none | ✅ basic tests |
 | [DesignCraft](docs/apps/designcraft.md)<br>([Source](https://github.com/storytold/designcraft)) | none | ✅ basic tests |
+| [DrawCraft](docs/apps/drawcraft.md)<br>([Source](https://github.com/Achyuth-c21/drawcraft)) | none | **in preparation**: not tested yet |
 | [EffectCraft](docs/apps/effectcraft.md)<br>([Source](https://github.com/storytold/effectcraft)) | none | ✅ basic tests |
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |

@@ -46,7 +46,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
@@ -54,6 +54,7 @@ DESCR=(
   "Software exploration and creation (early alpha)"
   "Presentations"
   "Page layout and publishing"
+  "[TESTING/PREPARATION] Hand-drawn diagrams and whiteboard, opens Excalidraw files (community app by Achyuth-c21)"
   "Motion graphics and VFX"
   "Interface design and prototyping"
   "Video editing"
@@ -260,6 +261,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    drawcraft) printf '%s' "${CRAFT_DRAWCRAFT_URL:-https://github.com/Achyuth-c21/drawcraft.git}" ;;
     pubcraft) printf '%s' "${CRAFT_PUBCRAFT_URL:-https://github.com/AlienTechSoftware/pubcraft.git}" ;;
     albumcraft) printf '%s' "${CRAFT_ALBUMCRAFT_URL:-https://github.com/kbarni/AlbumCraft.git}" ;;
     scriptcraft) printf '%s' "${CRAFT_SCRIPTCRAFT_URL:-https://github.com/NoJuanNobody/scriptcraft.git}" ;;
@@ -1030,6 +1032,8 @@ do_build() {
   fi
 
   OUT="$(find "$APPDIR/target" -maxdepth 3 -type d -name macos-package 2>/dev/null | head -n 1 || true)"
+  # DrawCraft names its folder per architecture (macos-package-x86_64).
+  if [ -z "$OUT" ] && [ -d "$APPDIR/target/macos-package-x86_64" ]; then OUT="$APPDIR/target/macos-package-x86_64"; fi
   if [ -z "$OUT" ]; then OUT="$APPDIR"; fi
   DMG="$(find "$APPDIR" -maxdepth 4 -name '*-macos-x86_64.dmg' 2>/dev/null | head -n 1 || true)"
   BUNDLE="$(ls -d "$OUT"/*.app 2>/dev/null | head -n 1 || true)"
