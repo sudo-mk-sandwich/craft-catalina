@@ -127,7 +127,7 @@ Feature requests are welcome too: just open an issue.
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
 | [DeckCraft](docs/apps/deckcraft.md)<br>([Source](https://github.com/storytold/deckcraft)) | none | ✅ basic tests |
 | [DesignCraft](docs/apps/designcraft.md)<br>([Source](https://github.com/storytold/designcraft)) | none | ✅ basic tests |
-| [DrawCraft](docs/apps/drawcraft.md)<br>([Source](https://github.com/Achyuth-c21/drawcraft)) | none | **in preparation**: not tested yet |
+| [DrawCraft](docs/apps/drawcraft.md)<br>([Source](https://github.com/Achyuth-c21/drawcraft)) | none | ✅ builds, basic tests (PNG export); double-click issue (see below) |
 | [EffectCraft](docs/apps/effectcraft.md)<br>([Source](https://github.com/storytold/effectcraft)) | none | ✅ basic tests |
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
@@ -149,7 +149,7 @@ Feature requests are welcome too: just open an issue.
 | [VectorCraft](docs/apps/vectorcraft.md)<br>([Source](https://github.com/storytold/vectorcraft)) | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | ✅ builds; the screen color picker is not tested yet |
 | [WordCraft](docs/apps/wordcraft.md)<br>([Source](https://github.com/storytold/wordcraft)) | none | ✅ basic tests |
 
-**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft, LoopCraft, StencilCraft, ScriptCraft and PubCraft the app
+**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft, LoopCraft, StencilCraft, ScriptCraft, PubCraft and DrawCraft the app
 starts but shows "The document ... could not be opened. ... cannot open files in the ... format".
 Opening the same file with **File > Open** inside the app works. This is probably a bug of the
 apps themselves (the apps are still in alpha), not of the Catalina build; it has not been compared

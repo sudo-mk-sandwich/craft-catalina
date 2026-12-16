@@ -54,7 +54,7 @@ DESCR=(
   "Software exploration and creation (early alpha)"
   "Presentations"
   "Page layout and publishing"
-  "[TESTING/PREPARATION] Hand-drawn diagrams and whiteboard, opens Excalidraw files (community app by Achyuth-c21)"
+  "Hand-drawn diagrams and whiteboard, opens Excalidraw files (community app by Achyuth-c21)"
   "Motion graphics and VFX"
   "Interface design and prototyping"
   "Video editing"
@@ -82,7 +82,7 @@ DESCR=(
 PREVIEW=" fontcraft loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" albumcraft anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }
@@ -361,7 +361,8 @@ valid_app() { # valid_app <name>
 }
 
 bundle_of() { # bundle_of <app>: the finished .app of that app, if any
-  ls -d "$WORK/$1/target/macos-package/"*.app 2>/dev/null | head -n 1 || true
+  # DrawCraft's folder is named per architecture (macos-package-x86_64).
+  ls -d "$WORK/$1/target/macos-package/"*.app "$WORK/$1/target/macos-package-x86_64/"*.app 2>/dev/null | head -n 1 || true
 }
 
 plist_version() { # plist_version <bundle>
