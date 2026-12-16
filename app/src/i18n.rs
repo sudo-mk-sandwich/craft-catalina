@@ -95,6 +95,8 @@ pub enum K {
     PriorityBackground,
     ShowLog,
     CopyLog,
+    CopyAllLog,
+    LogCopied,
     WaitHint,
     BuildFailedTitle,
     BuildCancelled,
@@ -242,6 +244,8 @@ pub fn t(l: Lang, k: K) -> &'static str {
             "Hintergrund (der Mac bleibt bedienbar, der Build dauert länger)",
         ),
         K::CopyLog => p(l, "Copy the log (for an issue)", "Protokoll kopieren (für ein Issue)"),
+        K::CopyAllLog => p(l, "Copy the whole log", "Gesamtes Protokoll kopieren"),
+        K::LogCopied => p(l, "\u{2713} Copied", "\u{2713} Kopiert"),
         K::ShowLog => p(l, "Show details (log)", "Details anzeigen (Protokoll)"),
         K::WaitHint => p(
             l,

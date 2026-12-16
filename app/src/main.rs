@@ -80,6 +80,8 @@ struct Builder {
     build: Option<BuildState>,
     result: Option<ResultState>,
     show_log: bool,
+    /// When the log was last copied with a button or the context menu (for the short "copied" note).
+    copied_at: Option<Instant>,
     cancelled_notice: bool,
     lang: Lang,
     script: Option<PathBuf>,
@@ -148,6 +150,7 @@ impl Builder {
             build: None,
             result: None,
             show_log: false,
+            copied_at: None,
             cancelled_notice: false,
             sleep_after: false,
             sleep_deadline: None,
@@ -902,7 +905,7 @@ impl Builder {
             .default_open(self.show_log)
             .show(ui, |ui| {
                 let row_h = ui.text_style_height(&egui::TextStyle::Monospace);
-                egui::ScrollArea::vertical()
+                let area = egui::ScrollArea::vertical()
                     .max_height((ui.available_height() - 10.0).clamp(120.0, 300.0))
                     .auto_shrink([false, false])
                     .stick_to_bottom(true)
@@ -913,6 +916,20 @@ impl Builder {
                             }
                         }
                     });
+                // Right click anywhere in the log: copy all of it (Cmd+C copies a selection).
+                let mut copied = false;
+                let area_response = ui.interact(area.inner_rect, egui::Id::new("log-area"), egui::Sense::hover());
+                area_response.container_context_menu(|ui| {
+                    if ui.button(t(l, K::CopyAllLog)).clicked() {
+                        let text: Vec<&str> = b.log.iter().map(|s| s.as_str()).collect();
+                        ui.ctx().copy_text(text.join("\n"));
+                        copied = true;
+                        ui.close();
+                    }
+                });
+                if copied {
+                    self.copied_at = Some(Instant::now());
+                }
             });
     }
 
@@ -944,9 +961,16 @@ impl Builder {
             }
             // The log kept in Craftalina itself: it also exists when the failure came before the
             // build log file was created (for example a patch that does not apply).
-            if ui.button(t(l, K::CopyLog)).clicked() {
+            let just_copied = self.copied_at.is_some_and(|c| c.elapsed() < Duration::from_millis(2500));
+            let label = if just_copied { t(l, K::LogCopied) } else { t(l, K::CopyLog) };
+            if ui.button(label).clicked() {
                 let text: Vec<&str> = b.log.iter().map(|s| s.as_str()).collect();
                 ui.ctx().copy_text(text.join("\n"));
+                self.copied_at = Some(Instant::now());
+            }
+            if just_copied {
+                // Come back after the note is due to disappear.
+                ui.ctx().request_repaint_after(Duration::from_millis(2600));
             }
             if let Some(p) = &log_path {
                 if ui.button(t(l, K::OpenLogInFinder)).clicked() {
