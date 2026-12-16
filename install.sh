@@ -66,7 +66,7 @@ DESCR=(
   "Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
   "PDF tool"
   "Image editing"
-  "[TESTING/PREPARATION] Desktop publishing: layouts, newsletters, mail merge, PDF; opens Publisher (.pub) files (community app by AlienTech Software)"
+  "Desktop publishing: layouts, newsletters, mail merge, PDF; opens Publisher (.pub) files (community app by AlienTech Software)"
   "Screenwriting: Final Draft (.fdx) and Fountain files, PDF export (community app by NoJuanNobody)"
   "3D CAD (other authors)"
   "Digital audio workstation"
@@ -81,7 +81,7 @@ DESCR=(
 PREVIEW=" fontcraft loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" albumcraft anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" albumcraft anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }

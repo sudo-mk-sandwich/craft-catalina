@@ -4,8 +4,6 @@ Source code: [AlienTechSoftware/pubcraft](https://github.com/AlienTechSoftware/p
 
 PubCraft is a desktop publishing app (pages, text boxes, shapes, pictures, mail merge, PDF export) that opens Publisher `.pub` files, a community app by AlienTech Software in the style of the Craft apps. Officially it targets macOS 11 or newer. This page explains how to get PubCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with its developer.
 
-**Status: in preparation.** It is not tested on Catalina yet.
-
 ## Install
 
 1. Download the newest Craftalina release from the
@@ -19,6 +17,14 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 ## What is changed for Catalina
 
 No change to the source code. Only the minimum macOS version is lowered to 10.15. PubCraft pins its Rust version, which the build installs. The app is packaged as a disk image only; `install.sh` takes the app out of it.
+
+## Tested
+
+The app builds, starts, saves publications and exports PDF. Files open with **File > Open**. Other functions are not tested. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+
+## Known issue: double-clicking files in Finder
+
+Double-clicking a `.pubx` file starts the app but shows "The document ... could not be opened. Pubcraft cannot open files of this type." Opening the same file with **File > Open** inside the app works. macOS does not link `.pubx` files to the app by itself: in the Finder choose Get Info > Open with > Pubcraft once. This is probably a limit of the app itself, not of the Catalina build.
 
 ## Other Craft apps on Catalina
 
