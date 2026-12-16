@@ -6,7 +6,7 @@ affiliated with or endorsed by the original authors. The apps are made by the Ar
 their contributors and are licensed under MIT OR Apache-2.0.
 
 Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, CADCraft, Craft Anything,
-DeckCraft, DesignCraft, EffectCraft, FigCraft, FilmCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
+DeckCraft, DesignCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
@@ -130,6 +130,7 @@ Feature requests are welcome too: just open an issue.
 | [EffectCraft](docs/apps/effectcraft.md)<br>([Source](https://github.com/storytold/effectcraft)) | none | ✅ basic tests |
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
+| [FontCraft](docs/apps/fontcraft.md)<br>([Source](https://github.com/storytold/fontcraft)) | none | **in preparation**: not tested yet. There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |
 | [LightCraft](docs/apps/lightcraft.md)<br>([Source](https://github.com/storytold/lightcraft)) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
 | [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | none | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |

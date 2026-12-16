@@ -46,7 +46,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
@@ -57,6 +57,7 @@ DESCR=(
   "Motion graphics and VFX"
   "Interface design and prototyping"
   "Video editing"
+  "[TESTING/PREPARATION] Font manager: organize, compare and activate fonts, install Google Fonts and Noto"
   "Spreadsheets and data analysis"
   "Photo library and RAW developer"
   "Music workstation: beats, patterns and songs (early alpha)"
@@ -76,7 +77,7 @@ DESCR=(
 # Apps that have no stable release tag (v1.2.3, without a suffix) yet and are built from the main
 # branch instead. They are not
 # in TESTED and their description says so.
-PREVIEW=" loopcraft scriptcraft stencilcraft "
+PREVIEW=" fontcraft loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
 TESTED=" albumcraft anicraft cadcraft deckcraft designcraft effectcraft figcraft filmcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
