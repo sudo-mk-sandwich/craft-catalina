@@ -46,7 +46,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
@@ -66,6 +66,7 @@ DESCR=(
   "Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
   "PDF tool"
   "Image editing"
+  "[TESTING/PREPARATION] Desktop publishing: layouts, newsletters, mail merge, PDF; opens Publisher (.pub) files (community app by AlienTech Software)"
   "Screenwriting: Final Draft (.fdx) and Fountain files, PDF export (community app by NoJuanNobody)"
   "3D CAD (other authors)"
   "Digital audio workstation"
@@ -259,6 +260,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    pubcraft) printf '%s' "${CRAFT_PUBCRAFT_URL:-https://github.com/AlienTechSoftware/pubcraft.git}" ;;
     albumcraft) printf '%s' "${CRAFT_ALBUMCRAFT_URL:-https://github.com/kbarni/AlbumCraft.git}" ;;
     scriptcraft) printf '%s' "${CRAFT_SCRIPTCRAFT_URL:-https://github.com/NoJuanNobody/scriptcraft.git}" ;;
     solidcraft) printf '%s' "${CRAFT_SOLIDCRAFT_URL:-https://github.com/tangency-labs/solidcraft.git}" ;;
@@ -970,6 +972,13 @@ do_build() {
       say "Installing the Rust version that NoteCraft pins (rust-toolchain.toml)"
       rustup toolchain install || die "Installing the pinned Rust version failed."
     fi
+  elif [ "$APP" = pubcraft ]; then
+    # PubCraft pins its Rust version (rust-toolchain.toml); make sure that version is installed.
+    if [ -f rust-toolchain.toml ]; then
+      say "Installing the Rust version that PubCraft pins (rust-toolchain.toml)"
+      rustup toolchain install || die "Installing the pinned Rust version failed."
+    fi
+    trim_package_script "$PKGDIR/package.sh"
   elif [ -n "$PKGDIR" ]; then
     trim_package_script "$PKGDIR/package.sh"
   fi
@@ -1002,18 +1011,19 @@ do_build() {
     fi
   fi
 
-  if [ "$APP" = notecraft ]; then
-    # NoteCraft leaves only a disk image (dist/macos). Take the app out of it, into the folder where
-    # the other apps are found (target/macos-package).
-    NC_DMG="$(ls -t "$APPDIR"/dist/macos/NoteCraft-*-macos-x86_64.dmg 2>/dev/null | head -n 1 || true)"
-    [ -n "$NC_DMG" ] || die "The NoteCraft disk image was not found in $APPDIR/dist/macos."
-    NC_MNT="$(mktemp -d "${TMPDIR:-/tmp}/notecraft-dmg.XXXXXX")"
-    hdiutil attach -nobrowse -readonly -mountpoint "$NC_MNT" "$NC_DMG" >/dev/null || die "Opening the NoteCraft disk image failed."
+  if [ "$APP" = notecraft ] || [ "$APP" = pubcraft ]; then
+    # NoteCraft and PubCraft leave only a disk image (dist/macos). Take the app out of it, into the
+    # folder where the other apps are found (target/macos-package).
+    if [ "$APP" = notecraft ]; then NC_NAME=NoteCraft; else NC_NAME=Pubcraft; fi
+    NC_DMG="$(ls -t "$APPDIR"/dist/macos/"$NC_NAME"-*-macos-x86_64.dmg "$APPDIR"/dist/macos/"$(echo "$NC_NAME" | tr 'A-Z' 'a-z')"-*-macos-x86_64.dmg 2>/dev/null | head -n 1 || true)"
+    [ -n "$NC_DMG" ] || die "The $NC_NAME disk image was not found in $APPDIR/dist/macos."
+    NC_MNT="$(mktemp -d "${TMPDIR:-/tmp}/craft-dmg.XXXXXX")"
+    hdiutil attach -nobrowse -readonly -mountpoint "$NC_MNT" "$NC_DMG" >/dev/null || die "Opening the $NC_NAME disk image failed."
     mkdir -p "$APPDIR/target/macos-package"
-    rm -rf "$APPDIR/target/macos-package/NoteCraft.app"
-    if ! ditto "$NC_MNT/NoteCraft.app" "$APPDIR/target/macos-package/NoteCraft.app"; then
+    rm -rf "$APPDIR/target/macos-package/$NC_NAME.app"
+    if ! ditto "$NC_MNT/$NC_NAME.app" "$APPDIR/target/macos-package/$NC_NAME.app"; then
       hdiutil detach "$NC_MNT" -quiet || true
-      die "Copying NoteCraft.app out of the disk image failed."
+      die "Copying $NC_NAME.app out of the disk image failed."
     fi
     hdiutil detach "$NC_MNT" -quiet || true
     rmdir "$NC_MNT" 2>/dev/null || true

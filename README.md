@@ -7,7 +7,7 @@ their contributors and are licensed under MIT OR Apache-2.0.
 
 Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, CADCraft, Craft Anything,
 DeckCraft, DesignCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
-MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
+MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
 This repository contains **no source code of the apps and no logos**, only `install.sh` (builds one
@@ -139,6 +139,7 @@ Feature requests are welcome too: just open an issue.
 | [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
 | [PdfCraft](docs/apps/pdfcraft.md)<br>([Source](https://github.com/storytold/pdfcraft)) | none | ✅ basic tests |
 | [PhotoCraft](docs/apps/photocraft.md)<br>([Source](https://github.com/storytold/photocraft)) | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | ✅ basic tests, screen color picker |
+| [PubCraft](docs/apps/pubcraft.md)<br>([Source](https://github.com/AlienTechSoftware/pubcraft)) | none | **in preparation**: not tested yet |
 | [ScriptCraft](docs/apps/scriptcraft.md)<br>([Source](https://github.com/NoJuanNobody/scriptcraft)) | none (built from NoJuanNobody/scriptcraft; see note below) | ✅ builds, basic tests (save, and open with **File > Open**); double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [SolidCraft](docs/apps/solidcraft.md)<br>([Source](https://github.com/tangency-labs/solidcraft)) | none (built from tangency-labs/solidcraft; see note below) | ✅ basic tests |
 | [SoundCraft](docs/apps/soundcraft.md)<br>([Source](https://github.com/storytold/soundcraft)) | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
