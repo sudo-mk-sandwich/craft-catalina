@@ -36,6 +36,9 @@
 #                     (faster; works together with CRAFT_DMG=1)
 #   CRAFT_INSTALL_DIR       an extra folder: installed apps are looked for here first, and an app that is
 #                           not installed yet is copied here instead of /Applications
+#   CRAFT_SIMULATE_FAIL  for testing the error screen of Craftalina: build, undefined, framework, patch or early
+#                     make the build fail on purpose after a few seconds (nothing is built). The same word in the
+#                     file ~/craft-build/simulate-fail works without a terminal; delete that file afterwards.
 #
 # Written for the bash 3.2 that ships with macOS 10.15: no associative arrays, no mapfile.
 set -eu
@@ -987,6 +990,26 @@ do_build() {
   fi
 
   if [ "$APP" = albumcraft ]; then ensure_albumcraft_tools; fi
+
+  # Test switch (see CRAFT_SIMULATE_FAIL at the top): fail on purpose, without building anything.
+  SIM="${CRAFT_SIMULATE_FAIL:-}"
+  if [ -z "$SIM" ] && [ -f "$WORK/simulate-fail" ]; then SIM="$(head -n 1 "$WORK/simulate-fail" | tr -d ' \r')"; fi
+  if [ -n "$SIM" ]; then
+    warn "Test mode: this failure is simulated (CRAFT_SIMULATE_FAIL=$SIM or $WORK/simulate-fail)"
+    if [ "$SIM" = early ]; then die "Simulated failure before the build log exists."; fi
+    LOG="$WORK/last-build-$APP.log"
+    say "Building (simulated; nothing is built)"
+    if [ "$MACHINE" = 1 ]; then emit "PHASE build"; fi
+    : > "$LOG"
+    for n in 1 2 3 4 5; do echo "   Compiling simulated-crate-$n v0.$n.0" | tee -a "$LOG"; sleep 1; done
+    case "$SIM" in
+      undefined) echo 'Undefined symbols for architecture x86_64:' | tee -a "$LOG"; echo '  "_SimulatedNewSystemFunction", referenced from: simulated.o' | tee -a "$LOG" ;;
+      framework) echo "ld: framework not found SimulatedKit" | tee -a "$LOG" ;;
+      patch)     echo "error: patch does not apply (simulated)" | tee -a "$LOG" ;;
+      *)         echo "error: could not compile \`simulated-crate\` (simulated)" | tee -a "$LOG" ;;
+    esac
+    die_build
+  fi
 
   say "Building (the first build of an app takes a long time; warnings are normal)"
   # "bash" in front: some apps (MailCraft) have the script without the executable flag in git.
