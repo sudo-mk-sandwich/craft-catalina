@@ -127,7 +127,7 @@ Feature requests are welcome too: just open an issue.
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
 | [DeckCraft](docs/apps/deckcraft.md)<br>([Source](https://github.com/storytold/deckcraft)) | none | ✅ basic tests |
 | [DesignCraft](docs/apps/designcraft.md)<br>([Source](https://github.com/storytold/designcraft)) | none | ✅ basic tests |
-| [DrawCraft](docs/apps/drawcraft.md)<br>([Source](https://github.com/Achyuth-c21/drawcraft)) | none | ✅ builds, basic tests (PNG export); double-click issue (see below) |
+| [DrawCraft](docs/apps/drawcraft.md)<br>([Source](https://github.com/Achyuth-c21/drawcraft)) | none (built from Achyuth-c21/drawcraft; see note below) | ✅ builds, basic tests (PNG export); double-click issue (see below) |
 | [EffectCraft](docs/apps/effectcraft.md)<br>([Source](https://github.com/storytold/effectcraft)) | none | ✅ basic tests |
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
@@ -140,7 +140,7 @@ Feature requests are welcome too: just open an issue.
 | [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
 | [PdfCraft](docs/apps/pdfcraft.md)<br>([Source](https://github.com/storytold/pdfcraft)) | none | ✅ basic tests |
 | [PhotoCraft](docs/apps/photocraft.md)<br>([Source](https://github.com/storytold/photocraft)) | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | ✅ basic tests, screen color picker |
-| [PubCraft](docs/apps/pubcraft.md)<br>([Source](https://github.com/AlienTechSoftware/pubcraft)) | none | ✅ builds, basic tests (save, PDF export, File > Open); double-click issue (see below) |
+| [PubCraft](docs/apps/pubcraft.md)<br>([Source](https://github.com/AlienTechSoftware/pubcraft)) | none (built from AlienTechSoftware/pubcraft; see note below) | ✅ builds, basic tests (save, PDF export, File > Open); double-click issue (see below) |
 | [ScriptCraft](docs/apps/scriptcraft.md)<br>([Source](https://github.com/NoJuanNobody/scriptcraft)) | none (built from NoJuanNobody/scriptcraft; see note below) | ✅ builds, basic tests (save, and open with **File > Open**); double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [SolidCraft](docs/apps/solidcraft.md)<br>([Source](https://github.com/tangency-labs/solidcraft)) | none (built from tangency-labs/solidcraft; see note below) | ✅ basic tests |
 | [SoundCraft](docs/apps/soundcraft.md)<br>([Source](https://github.com/storytold/soundcraft)) | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
@@ -179,6 +179,11 @@ tools `jq` and `cmake`. Homebrew does not run on Catalina, so the script fetches
 build folder, if they are missing (the official cmake download, about 78 MB, checked against a
 fixed checksum; for jq a small stand-in that can read the one value the packaging needs). Nothing is
 installed on your system. It then installs the Rust version the project pins, builds the Intel disk image and takes `NoteCraft.app` out of it.
+
+**PubCraft** is a desktop publishing app (it opens Publisher files) by the same maker, [AlienTech Software](https://github.com/AlienTechSoftware/pubcraft)
+(MIT or Apache-2.0). It is packaged like NoteCraft, so the script handles it the same way (pinned Rust version, Intel disk image, the app is taken out of it), but it needs neither `jq` nor `cmake`. PubCraft does not declare the file types it opens, so macOS cannot link `.pubx` files to it by itself (in the Finder: Get Info > Open with > Pubcraft); a double-click then still shows an error, use **File > Open**.
+
+**DrawCraft** is a hand-drawn diagram and whiteboard app (it opens Excalidraw files) by [Achyuth-c21](https://github.com/Achyuth-c21/drawcraft) (MIT), written in Rust like the Craft apps. It is packaged in the Craft way, so it needs no changes: only the minimum macOS version is lowered. macOS links `.drawcraft` files to VectorCraft by default (Finder: Get Info > Open with > DrawCraft); a double-click still shows an error.
 
 **ScriptCraft** is a screenwriting app (Final Draft `.fdx` and Fountain files, PDF export) by
 [NoJuanNobody](https://github.com/NoJuanNobody/scriptcraft) (MIT or Apache-2.0), written in Rust like the Craft apps. It has no
