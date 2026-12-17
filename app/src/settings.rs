@@ -41,12 +41,14 @@ pub struct Settings {
     /// How long the last successful build of each app took, in seconds.
     pub last_builds: BTreeMap<String, u64>,
     pub priority: Priority,
+    /// All requirements were met at the last check: the section "What is needed" starts folded.
+    pub reqs_ok: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         // Always start with Applications, wherever Craftalina itself was unpacked.
-        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, last_builds: BTreeMap::new(), priority: Priority::Standard }
+        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, last_builds: BTreeMap::new(), priority: Priority::Standard, reqs_ok: false }
     }
 }
 
@@ -65,6 +67,7 @@ impl Settings {
                 }
                 "custom" => s.custom = v.trim().to_string(),
                 "dmg" => s.dmg = v.trim() == "1",
+                "reqs_ok" => s.reqs_ok = v.trim() == "1",
                 "skip_cli" => s.skip_cli = v.trim() != "0",
                 "priority" => {
                     s.priority = if v.trim() == "background" { Priority::Background } else { Priority::Standard }
@@ -97,6 +100,7 @@ impl Settings {
             u8::from(self.skip_cli)
         );
         out.push_str(&format!("priority={}\n", self.priority.env_value()));
+        out.push_str(&format!("reqs_ok={}\n", u8::from(self.reqs_ok)));
         for (app, secs) in &self.last_builds {
             out.push_str(&format!("last.{app}={secs}\n"));
         }
@@ -235,7 +239,7 @@ mod tests {
     fn roundtrip() {
         for s in [
             Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, ..Settings::default() },
-            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false, priority: Priority::Standard, last_builds: BTreeMap::from([("deckcraft".to_string(), 998)]) },
+            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false, priority: Priority::Standard, reqs_ok: true, last_builds: BTreeMap::from([("deckcraft".to_string(), 998)]) },
             Settings { location: Location::Custom, custom: "/Users/a b/ArtCraft".into(), dmg: false, skip_cli: false, ..Settings::default() },
         ] {
             assert_eq!(Settings::parse(&s.serialize()), s);

@@ -17,6 +17,11 @@ pub fn repo_slug(app: &str) -> String {
     match app {
         "mailcraft" => "UCS-Care-Group/mailcraft".to_string(),
         "solidcraft" => "tangency-labs/solidcraft".to_string(),
+        "notecraft" => "AlienTechSoftware/notecraft".to_string(),
+        "pubcraft" => "AlienTechSoftware/pubcraft".to_string(),
+        "albumcraft" => "kbarni/AlbumCraft".to_string(),
+        "scriptcraft" => "NoJuanNobody/scriptcraft".to_string(),
+        "drawcraft" => "Achyuth-c21/drawcraft".to_string(),
         other => format!("storytold/{other}"),
     }
 }
@@ -94,22 +99,40 @@ fn cache_path() -> Option<PathBuf> {
     Some(base.join(".craftalina-latest.tsv"))
 }
 
-fn read_cache(app: &str) -> Option<String> {
-    let text = std::fs::read_to_string(cache_path()?).ok()?;
-    for line in text.lines() {
-        let mut f = line.split('\t');
-        if f.next() == Some(app) {
-            let when: u64 = f.next()?.parse().ok()?;
-            let tag = f.next()?;
-            if now().saturating_sub(when) < CACHE_SECONDS && !tag.is_empty() {
-                return Some(tag.to_string());
-            }
-        }
+/// One line of the cache file: (app, time, tag).
+fn parse_cache_line(line: &str) -> Option<(String, u64, String)> {
+    let mut f = line.split('\t');
+    let app = f.next()?;
+    let when: u64 = f.next()?.parse().ok()?;
+    let tag = f.next()?;
+    if app.is_empty() || tag.is_empty() {
+        return None;
     }
-    None
+    Some((app.to_string(), when, tag.to_string()))
 }
 
+/// The cached version of `app`; with `max_age` only when it is not older than that many seconds.
+fn read_cache(app: &str, max_age: Option<u64>) -> Option<String> {
+    let text = std::fs::read_to_string(cache_path()?).ok()?;
+    text.lines().filter_map(parse_cache_line).find_map(|(a, when, tag)| {
+        let fresh = max_age.map_or(true, |m| now().saturating_sub(when) < m);
+        (a == app && fresh).then_some(tag)
+    })
+}
+
+/// Every version seen last time, however old: it is shown at once and refreshed afterwards.
+pub fn read_all_cache() -> std::collections::HashMap<String, String> {
+    let Some(text) = cache_path().and_then(|p| std::fs::read_to_string(p).ok()) else {
+        return std::collections::HashMap::new();
+    };
+    text.lines().filter_map(parse_cache_line).map(|(a, _, tag)| (a, tag)).collect()
+}
+
+/// Several workers write at the same time: one at a time, so no entry gets lost.
+static CACHE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 fn write_cache(app: &str, tag: &str) {
+    let _guard = CACHE_LOCK.lock();
     let Some(path) = cache_path() else { return };
     let old = std::fs::read_to_string(&path).unwrap_or_default();
     let mut out: Vec<String> = old
@@ -127,7 +150,7 @@ fn write_cache(app: &str, tag: &str) {
 /// Newest stable version of `app` (from the cache or from GitHub). None when it cannot be found
 /// (offline, repository renamed, no tags): the window then shows nothing instead of a guess.
 pub fn fetch_latest(app: &str) -> Option<String> {
-    if let Some(tag) = read_cache(app) {
+    if let Some(tag) = read_cache(app, Some(CACHE_SECONDS)) {
         return Some(tag);
     }
     let base = std::env::var("CRAFTALINA_GIT_BASE").unwrap_or_else(|_| "https://github.com".to_string());
@@ -147,15 +170,55 @@ pub fn fetch_latest(app: &str) -> Option<String> {
     Some(tag)
 }
 
+/// How many apps are asked about at the same time.
+const WORKERS: usize = 6;
+
+/// Starts the workers that look up versions. Send an app name to the returned queue; the answer
+/// (app, version) arrives on `answers`. A version seen before (cache, however old) is answered
+/// first and the fresh one after it, so the window shows something immediately.
+pub fn start_workers(answers: std::sync::mpsc::Sender<(String, Option<String>)>, ctx: eframe::egui::Context) -> std::sync::mpsc::Sender<String> {
+    use std::sync::{mpsc, Arc, Mutex};
+    let (tx, rx) = mpsc::channel::<String>();
+    let rx = Arc::new(Mutex::new(rx));
+    for _ in 0..WORKERS {
+        let rx = Arc::clone(&rx);
+        let answers = answers.clone();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || loop {
+            let next = { rx.lock().map(|g| g.recv()) };
+            let Ok(Ok(name)) = next else { break };
+            if read_cache(&name, Some(CACHE_SECONDS)).is_none() {
+                if let Some(old) = read_cache(&name, None) {
+                    let _ = answers.send((name.clone(), Some(old)));
+                    ctx.request_repaint();
+                }
+            }
+            let found = fetch_latest(&name);
+            let _ = answers.send((name, found));
+            ctx.request_repaint();
+        });
+    }
+    tx
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cache_lines() {
+        assert_eq!(parse_cache_line("deckcraft\t1700000000\t0.12.0"), Some(("deckcraft".into(), 1700000000, "0.12.0".into())));
+        assert_eq!(parse_cache_line("deckcraft\t1700000000\t"), None);
+        assert_eq!(parse_cache_line("garbage"), None);
+    }
 
     #[test]
     fn slugs() {
         assert_eq!(repo_slug("deckcraft"), "storytold/deckcraft");
         assert_eq!(repo_slug("mailcraft"), "UCS-Care-Group/mailcraft");
         assert_eq!(repo_slug("solidcraft"), "tangency-labs/solidcraft");
+        assert_eq!(repo_slug("albumcraft"), "kbarni/AlbumCraft");
+        assert_eq!(repo_slug("pubcraft"), "AlienTechSoftware/pubcraft");
     }
 
     #[test]

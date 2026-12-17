@@ -82,6 +82,13 @@ struct Builder {
     show_log: bool,
     /// When the log was last copied with a button or the context menu (for the short "copied" note).
     copied_at: Option<Instant>,
+    /// Section 1 (requirements) is unfolded. Folded when everything was fine the last time.
+    reqs_open: bool,
+    /// The user folded or unfolded section 1 by hand in this session: do not move it on its own then.
+    reqs_user: bool,
+    /// Display filters of the app list (only this session).
+    filter_installed: bool,
+    filter_updates: bool,
     cancelled_notice: bool,
     lang: Lang,
     script: Option<PathBuf>,
@@ -97,8 +104,10 @@ struct Builder {
     /// app name -> newest stable version on GitHub, when known
     latest: HashMap<String, String>,
     latest_rx: Receiver<(String, Option<String>)>,
-    latest_tx: Sender<(String, Option<String>)>,
-    latest_busy: bool,
+    /// Apps whose newest version was already asked for (or is being asked for) in this session.
+    lookup_queued: std::collections::HashSet<String>,
+    /// Queue of the workers that ask GitHub (several at once).
+    lookup_tx: Sender<String>,
     settings: settings::Settings,
     next_dir: Option<PathBuf>,
     folder_rx: Receiver<Option<String>>,
@@ -136,7 +145,10 @@ impl Builder {
         let (tx, rx) = channel();
         let (prep_tx, prep_rx) = channel();
         let (latest_tx, latest_rx) = channel();
+        let lookup_tx = updates::start_workers(latest_tx.clone(), ctx.clone());
         let (folder_tx, folder_rx) = channel();
+        let settings_loaded = settings::load();
+        let reqs_ok_before = settings_loaded.reqs_ok;
         {
             // Getting the newest install.sh can take a moment (download), so it runs on a thread.
             let ctx = ctx.clone();
@@ -151,6 +163,10 @@ impl Builder {
             result: None,
             show_log: false,
             copied_at: None,
+            reqs_open: !reqs_ok_before,
+            reqs_user: false,
+            filter_installed: false,
+            filter_updates: false,
             cancelled_notice: false,
             sleep_after: false,
             sleep_deadline: None,
@@ -176,11 +192,12 @@ impl Builder {
             },
             apps: Vec::new(),
             installed: HashMap::new(),
-            latest: HashMap::new(),
+            // The versions seen last time are shown at once; the lookup refreshes them.
+            latest: updates::read_all_cache(),
             latest_rx,
-            latest_tx,
-            latest_busy: false,
-            settings: settings::load(),
+            lookup_queued: std::collections::HashSet::new(),
+            lookup_tx,
+            settings: settings_loaded,
             next_dir: settings::next_to_app(),
             folder_rx,
             folder_tx,
@@ -217,32 +234,21 @@ impl Builder {
         self.start(TaskKind::Installed, &["--installed"]);
     }
 
+    /// Asks for the newest version of one app in the background (once per app and session).
+    fn queue_lookup(&mut self, name: &str, version: &str) {
+        if version == "?" || self.lookup_queued.contains(name) {
+            return;
+        }
+        self.lookup_queued.insert(name.to_string());
+        let _ = self.lookup_tx.send(name.to_string());
+    }
+
+    /// Safety net when the list of installed apps is complete: anything not asked yet is asked now.
     fn start_latest_lookup(&mut self) {
-        if self.latest_busy {
-            return;
+        let todo: Vec<(String, String)> = self.installed.iter().map(|(n, v)| (n.clone(), v.clone())).collect();
+        for (n, v) in todo {
+            self.queue_lookup(&n, &v);
         }
-        let mut names: Vec<String> = self
-            .installed
-            .iter()
-            .filter(|(n, v)| v.as_str() != "?" && !self.latest.contains_key(n.as_str()))
-            .map(|(n, _)| n.clone())
-            .collect();
-        if names.is_empty() {
-            return;
-        }
-        names.sort();
-        self.latest_busy = true;
-        let tx = self.latest_tx.clone();
-        let ctx = self.ctx.clone();
-        std::thread::spawn(move || {
-            for n in names {
-                let found = updates::fetch_latest(&n);
-                let _ = tx.send((n, found));
-                ctx.request_repaint();
-            }
-            let _ = tx.send((String::new(), None));
-            ctx.request_repaint();
-        });
     }
 
     fn update_available(&self, app: &str) -> bool {
@@ -260,6 +266,8 @@ impl Builder {
         if !name.is_empty() {
             // The first line is the one in the chosen folder: it wins over a copy elsewhere.
             self.installed.entry(name.to_string()).or_insert_with(|| version.to_string());
+            // Do not wait for the rest of the list: ask for this app's newest version right now.
+            self.queue_lookup(name, version);
         }
     }
 
@@ -422,6 +430,12 @@ impl Builder {
 
 
 
+    /// Every requirement is met (a low disk counts as not met).
+    fn prereqs_ok(&self) -> bool {
+        let p = &self.prereqs;
+        p.tools.is_ok() && p.rust.is_ok() && p.target.is_ok() && p.disk.is_ok() && p.arch.is_ok()
+    }
+
     fn start_check(&mut self) {
         if self.checking {
             return;
@@ -477,9 +491,7 @@ impl Builder {
             }
         }
         while let Ok((name, found)) = self.latest_rx.try_recv() {
-            if name.is_empty() {
-                self.latest_busy = false;
-            } else if let Some(v) = found {
+            if let Some(v) = found {
                 self.latest.insert(name, v);
             }
         }
@@ -514,6 +526,20 @@ impl Builder {
                         self.checking = false;
                         if self.prereqs.tools.is_ok() {
                             self.tools_wait = false;
+                        }
+                        // Everything fine: remember it (next start the section stays folded) and fold it,
+                        // unless the user opened it. Something missing: show the section.
+                        let ok = self.prereqs_ok();
+                        if self.settings.reqs_ok != ok {
+                            self.settings.reqs_ok = ok;
+                            settings::save(&self.settings);
+                        }
+                        if ok {
+                            if !self.reqs_user {
+                                self.reqs_open = false;
+                            }
+                        } else {
+                            self.reqs_open = true;
                         }
                     }
                     TaskKind::InstallRust => {
@@ -693,8 +719,26 @@ impl Builder {
         }
         // ---- requirements ----
         ui.separator();
+        let all_ok = self.prereqs_ok();
+        let mut toggle = false;
         ui.horizontal(|ui| {
-            ui.label(RichText::new(t(l, K::Requirements)).heading());
+            // Folding arrow and title: a click on either folds or unfolds the section.
+            let (_rect, arrow) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::click());
+            egui::collapsing_header::paint_default_icon(ui, if self.reqs_open { 1.0 } else { 0.0 }, &arrow);
+            let title = ui.add(egui::Label::new(RichText::new(t(l, K::Requirements)).heading()).sense(egui::Sense::click()));
+            if arrow.clicked() || title.clicked() {
+                toggle = true;
+            }
+            // Folded: a spinner while checking, then a green tick (or the problem) behind the title.
+            if !self.reqs_open {
+                if self.checking || self.tools_wait || self.rust_busy {
+                    ui.add(egui::Spinner::new().size(18.0));
+                } else if all_ok {
+                    icon(ui, Icon::Ok);
+                } else {
+                    icon(ui, Icon::Bad);
+                }
+            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if ui
                     .add_enabled(!self.checking, egui::Button::new(t(l, K::CheckAgain)))
@@ -702,12 +746,17 @@ impl Builder {
                 {
                     self.start_check();
                 }
-                if self.checking {
+                if self.checking && self.reqs_open {
                     ui.add(egui::Spinner::new().size(14.0));
                 }
             });
         });
+        if toggle {
+            self.reqs_open = !self.reqs_open;
+            self.reqs_user = true;
+        }
         ui.add_space(4.0);
+        if self.reqs_open {
 
         let tools = self.prereqs.tools.clone();
         let detail = match &tools {
@@ -785,6 +834,7 @@ impl Builder {
             format!("{} {}", t(l, K::MacosVersion), self.prereqs.macos)
         };
         self.req_row(ui, t(l, K::ReqArch), &arch, false, &detail, None, Some(t(l, K::ReqArchHelp)));
+        }
 
         // ---- app list ----
         ui.add_space(8.0);
@@ -797,17 +847,31 @@ impl Builder {
             ui.add(egui::Label::new(RichText::new(t(l, K::UpdateNote)).color(GREEN)).wrap());
             ui.add_space(4.0);
         }
+        ui.horizontal(|ui| {
+            ui.checkbox(&mut self.filter_installed, t(l, K::FilterInstalled));
+            ui.checkbox(&mut self.filter_updates, t(l, K::FilterUpdates));
+        });
+        ui.add_space(4.0);
         let list_height = (ui.available_height() - 8.0).max(120.0);
         // A scroll bar that takes its own space instead of floating over the last column.
         ui.spacing_mut().scroll.floating = false;
         let show_status = !self.installed.is_empty();
         egui::ScrollArea::vertical().max_height(list_height).auto_shrink([false, false]).show(ui, |ui| {
+            let mut shown = 0;
             for i in 0..self.apps.len() {
                 let selected = self.selected == Some(i);
                 let (name, descr) = {
                     let a = &self.apps[i];
                     (a.name.clone(), app_description(l, &a.name, &a.descr))
                 };
+                // Display filters: only installed apps, and/or only apps that have an update.
+                if (self.filter_installed || self.filter_updates) && !self.installed.contains_key(&name) {
+                    continue;
+                }
+                if self.filter_updates && !self.update_available(&name) {
+                    continue;
+                }
+                shown += 1;
                 // Only apps that are installed get a status; the column exists when any app is.
                 let status: Option<(String, Color32)> = self.installed.get(&name).map(|v| {
                     let latest = self.latest.get(&name).map(|s| s.as_str());
@@ -839,6 +903,9 @@ impl Builder {
                     }
                     ui.label(descr);
                 });
+            }
+            if shown == 0 {
+                ui.label(RichText::new(t(l, K::NoAppMatches)).weak());
             }
         });
     }
@@ -918,7 +985,7 @@ impl Builder {
                     });
                 // Right click anywhere in the log: copy all of it (Cmd+C copies a selection).
                 let mut copied = false;
-                let area_response = ui.interact(area.inner_rect, egui::Id::new("log-area"), egui::Sense::hover());
+                let area_response = ui.interact(area.inner_rect, ui.auto_id_with("log-area"), egui::Sense::hover());
                 area_response.container_context_menu(|ui| {
                     if ui.button(t(l, K::CopyAllLog)).clicked() {
                         let text: Vec<&str> = b.log.iter().map(|s| s.as_str()).collect();
