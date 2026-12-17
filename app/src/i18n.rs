@@ -245,7 +245,7 @@ pub fn t(l: Lang, k: K) -> &'static str {
         ),
         K::CopyLog => p(l, "Copy the log (for an issue)", "Protokoll kopieren (für ein Issue)"),
         K::CopyAllLog => p(l, "Copy the whole log", "Gesamtes Protokoll kopieren"),
-        K::LogCopied => p(l, "\u{2713} Copied", "\u{2713} Kopiert"),
+        K::LogCopied => p(l, "Copied!", "Kopiert!"),
         K::ShowLog => p(l, "Show details (log)", "Details anzeigen (Protokoll)"),
         K::WaitHint => p(
             l,
