@@ -87,8 +87,6 @@ struct Builder {
     /// The user folded or unfolded section 1 by hand in this session: do not move it on its own then.
     reqs_user: bool,
     /// Display filters of the app list (only this session).
-    filter_installed: bool,
-    filter_updates: bool,
     cancelled_notice: bool,
     lang: Lang,
     script: Option<PathBuf>,
@@ -165,8 +163,6 @@ impl Builder {
             copied_at: None,
             reqs_open: !reqs_ok_before,
             reqs_user: false,
-            filter_installed: false,
-            filter_updates: false,
             cancelled_notice: false,
             sleep_after: false,
             sleep_deadline: None,
@@ -628,6 +624,11 @@ fn folder_label(l: Lang, dir: &str) -> String {
     }
 }
 
+/// A heading in the strongest text colour (white in the dark mode), so that all headings look alike.
+fn head(ui: &egui::Ui, text: impl Into<String>) -> RichText {
+    RichText::new(text.into()).heading().color(ui.visuals().strong_text_color())
+}
+
 fn icon(ui: &mut egui::Ui, kind: Icon) {
     if let Icon::Busy = kind {
         ui.add(egui::Spinner::new().size(18.0));
@@ -725,7 +726,7 @@ impl Builder {
             // Folding arrow and title: a click on either folds or unfolds the section.
             let (_rect, arrow) = ui.allocate_exact_size(egui::vec2(16.0, 16.0), egui::Sense::click());
             egui::collapsing_header::paint_default_icon(ui, if self.reqs_open { 1.0 } else { 0.0 }, &arrow);
-            let title = ui.add(egui::Label::new(RichText::new(t(l, K::Requirements)).heading()).sense(egui::Sense::click()));
+            let title = ui.add(egui::Label::new(head(ui, t(l, K::Requirements))).sense(egui::Sense::click()));
             if arrow.clicked() || title.clicked() {
                 toggle = true;
             }
@@ -839,7 +840,7 @@ impl Builder {
         // ---- app list ----
         ui.add_space(8.0);
         ui.separator();
-        ui.label(RichText::new(t(l, K::ChooseApp)).heading());
+        ui.label(head(ui, t(l, K::ChooseApp)));
         ui.add_space(4.0);
         self.location_row(ui);
         ui.add_space(4.0);
@@ -848,8 +849,14 @@ impl Builder {
             ui.add_space(4.0);
         }
         ui.horizontal(|ui| {
-            ui.checkbox(&mut self.filter_installed, t(l, K::FilterInstalled));
-            ui.checkbox(&mut self.filter_updates, t(l, K::FilterUpdates));
+            let (mut fi, mut fu) = (self.settings.filter_installed, self.settings.filter_updates);
+            let changed = ui.checkbox(&mut fi, t(l, K::FilterInstalled)).changed()
+                | ui.checkbox(&mut fu, t(l, K::FilterUpdates)).changed();
+            if changed {
+                self.settings.filter_installed = fi;
+                self.settings.filter_updates = fu;
+                settings::save(&self.settings);
+            }
         });
         ui.add_space(4.0);
         let list_height = (ui.available_height() - 8.0).max(120.0);
@@ -865,10 +872,10 @@ impl Builder {
                     (a.name.clone(), app_description(l, &a.name, &a.descr))
                 };
                 // Display filters: only installed apps, and/or only apps that have an update.
-                if (self.filter_installed || self.filter_updates) && !self.installed.contains_key(&name) {
+                if (self.settings.filter_installed || self.settings.filter_updates) && !self.installed.contains_key(&name) {
                     continue;
                 }
-                if self.filter_updates && !self.update_available(&name) {
+                if self.settings.filter_updates && !self.update_available(&name) {
                     continue;
                 }
                 shown += 1;
@@ -914,7 +921,7 @@ impl Builder {
         let l = self.lang;
         let Some(b) = self.build.as_ref() else { return };
         ui.separator();
-        ui.label(RichText::new(i18n::building_title(l, &b.app)).heading());
+        ui.label(head(ui, i18n::building_title(l, &b.app)));
         ui.label(i18n::elapsed(l, &format_duration(b.elapsed())));
         if let Some(secs) = self.settings.last_builds.get(&b.app) {
             ui.label(RichText::new(i18n::last_build_took(l, &format_took(Duration::from_secs(*secs)))).weak());
@@ -1006,7 +1013,7 @@ impl Builder {
         ui.separator();
         ui.horizontal(|ui| {
             icon(ui, Icon::Bad);
-            ui.label(RichText::new(t(l, K::BuildFailedTitle)).heading());
+            ui.label(head(ui, t(l, K::BuildFailedTitle)));
         });
         ui.add_space(4.0);
         if let Some(e) = &b.error {
@@ -1059,7 +1066,7 @@ impl Builder {
         ui.separator();
         ui.horizontal(|ui| {
             icon(ui, Icon::Ok);
-            ui.label(RichText::new(i18n::built_title(l, &r.app, &r.version)).heading());
+            ui.label(head(ui, i18n::built_title(l, &r.app, &r.version)));
         });
         if r.app_path.is_empty() {
             ui.label(t(l, K::NotAnApp));
@@ -1305,7 +1312,7 @@ impl eframe::App for Builder {
 
         egui::CentralPanel::default().show(root, |ui| {
             ui.horizontal(|ui| {
-                ui.heading(t(l, K::Title));
+                ui.label(head(ui, t(l, K::Title)));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.selectable_value(&mut self.lang, Lang::De, "DE");
                     ui.selectable_value(&mut self.lang, Lang::En, "EN");
