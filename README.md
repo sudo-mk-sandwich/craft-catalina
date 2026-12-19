@@ -132,7 +132,7 @@ Feature requests are welcome too: just open an issue.
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
 | [FontCraft](docs/apps/fontcraft.md)<br>([Source](https://github.com/storytold/fontcraft)) | none | ✅ builds, basic tests (download and activation of fonts). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
-| [GlyphCraft](docs/apps/glyphcraft.md)<br>([Source](https://github.com/Mapa404/glyphcraft)) | none (built from Mapa404/glyphcraft; see note below) | **in preparation**: not tested yet. There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
+| [GlyphCraft](docs/apps/glyphcraft.md)<br>([Source](https://github.com/Mapa404/glyphcraft)) | none (built from Mapa404/glyphcraft; see note below) | ✅ builds, basic tests (save, font export, File > Open); double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |
 | [LightCraft](docs/apps/lightcraft.md)<br>([Source](https://github.com/storytold/lightcraft)) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
 | [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | none | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
@@ -150,7 +150,7 @@ Feature requests are welcome too: just open an issue.
 | [VectorCraft](docs/apps/vectorcraft.md)<br>([Source](https://github.com/storytold/vectorcraft)) | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | ✅ builds; the screen color picker is not tested yet |
 | [WordCraft](docs/apps/wordcraft.md)<br>([Source](https://github.com/storytold/wordcraft)) | none | ✅ basic tests |
 
-**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft, LoopCraft, StencilCraft, ScriptCraft, PubCraft and DrawCraft the app
+**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft, LoopCraft, StencilCraft, ScriptCraft, PubCraft, DrawCraft and GlyphCraft the app
 starts but shows "The document ... could not be opened. ... cannot open files in the ... format".
 Opening the same file with **File > Open** inside the app works. This is probably a bug of the
 apps themselves (the apps are still in alpha), not of the Catalina build; it has not been compared
@@ -184,7 +184,7 @@ installed on your system. It then installs the Rust version the project pins, bu
 **PubCraft** is a desktop publishing app (it opens Publisher files) by the same maker, [AlienTech Software](https://github.com/AlienTechSoftware/pubcraft)
 (MIT or Apache-2.0). It is packaged like NoteCraft, so the script handles it the same way (pinned Rust version, Intel disk image, the app is taken out of it), but it needs neither `jq` nor `cmake`. PubCraft does not declare the file types it opens, so macOS cannot link `.pubx` files to it by itself (in the Finder: Get Info > Open with > Pubcraft); a double-click then still shows an error, use **File > Open**.
 
-**GlyphCraft** is a font editor (glyph drawing, spacing and kerning, masters, export of OTF/TTF/WOFF) by [Mapa404](https://github.com/Mapa404/glyphcraft) (MIT), written in Rust with OpenGL (no Metal needed). The project builds its app with its own script (`crear-app.command`) for macOS 11, so `install.sh` writes a small script that does the same steps for Catalina: build for Intel, icon, `Info.plist` with the minimum version 10.15, signing. There is no release yet, so it is built from the main branch.
+**GlyphCraft** is a font editor (glyph drawing, spacing and kerning, masters, export of OTF/TTF/WOFF) by [Mapa404](https://github.com/Mapa404/glyphcraft) (MIT), written in Rust with OpenGL (no Metal needed). Its project files (`.tipo`) are not linked to the app by macOS: in the Finder choose Get Info > Open with > GlyphCraft once; a double-click then still shows an error, use **File > Open**. The project builds its app with its own script (`crear-app.command`) for macOS 11, so `install.sh` writes a small script that does the same steps for Catalina: build for Intel, icon, `Info.plist` with the minimum version 10.15, signing. There is no release yet, so it is built from the main branch.
 
 **DrawCraft** is a hand-drawn diagram and whiteboard app (it opens Excalidraw files) by [Achyuth-c21](https://github.com/Achyuth-c21/drawcraft) (MIT), written in Rust like the Craft apps. It is packaged in the Craft way, so it needs no changes: only the minimum macOS version is lowered. macOS links `.drawcraft` files to VectorCraft by default (Finder: Get Info > Open with > DrawCraft); a double-click still shows an error.
 

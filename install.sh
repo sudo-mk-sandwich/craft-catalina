@@ -62,7 +62,7 @@ DESCR=(
   "Interface design and prototyping"
   "Video editing"
   "Font manager: organize, compare and activate fonts, install Google Fonts and Noto"
-  "[TESTING/PREPARATION] Font editor: draw glyphs, spacing and kerning, export fonts (community app by Mapa404)"
+  "Font editor: draw glyphs, spacing and kerning, export fonts (community app by Mapa404)"
   "Spreadsheets and data analysis"
   "Photo library and RAW developer"
   "Music workstation: beats, patterns and songs (early alpha)"
@@ -86,7 +86,7 @@ DESCR=(
 PREVIEW=" fontcraft glyphcraft loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }
