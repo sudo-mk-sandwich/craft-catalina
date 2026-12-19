@@ -6,7 +6,7 @@ affiliated with or endorsed by the original authors. The apps are made by the Ar
 their contributors and are licensed under MIT OR Apache-2.0.
 
 Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, CADCraft, Craft Anything,
-DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
+DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
@@ -132,6 +132,7 @@ Feature requests are welcome too: just open an issue.
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
 | [FontCraft](docs/apps/fontcraft.md)<br>([Source](https://github.com/storytold/fontcraft)) | none | ✅ builds, basic tests (download and activation of fonts). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
+| [GlyphCraft](docs/apps/glyphcraft.md)<br>([Source](https://github.com/Mapa404/glyphcraft)) | none (built from Mapa404/glyphcraft; see note below) | **in preparation**: not tested yet. There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |
 | [LightCraft](docs/apps/lightcraft.md)<br>([Source](https://github.com/storytold/lightcraft)) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
 | [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | none | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
@@ -182,6 +183,8 @@ installed on your system. It then installs the Rust version the project pins, bu
 
 **PubCraft** is a desktop publishing app (it opens Publisher files) by the same maker, [AlienTech Software](https://github.com/AlienTechSoftware/pubcraft)
 (MIT or Apache-2.0). It is packaged like NoteCraft, so the script handles it the same way (pinned Rust version, Intel disk image, the app is taken out of it), but it needs neither `jq` nor `cmake`. PubCraft does not declare the file types it opens, so macOS cannot link `.pubx` files to it by itself (in the Finder: Get Info > Open with > Pubcraft); a double-click then still shows an error, use **File > Open**.
+
+**GlyphCraft** is a font editor (glyph drawing, spacing and kerning, masters, export of OTF/TTF/WOFF) by [Mapa404](https://github.com/Mapa404/glyphcraft) (MIT), written in Rust with OpenGL (no Metal needed). The project builds its app with its own script (`crear-app.command`) for macOS 11, so `install.sh` writes a small script that does the same steps for Catalina: build for Intel, icon, `Info.plist` with the minimum version 10.15, signing. There is no release yet, so it is built from the main branch.
 
 **DrawCraft** is a hand-drawn diagram and whiteboard app (it opens Excalidraw files) by [Achyuth-c21](https://github.com/Achyuth-c21/drawcraft) (MIT), written in Rust like the Craft apps. It is packaged in the Craft way, so it needs no changes: only the minimum macOS version is lowered. macOS links `.drawcraft` files to VectorCraft by default (Finder: Get Info > Open with > DrawCraft); a double-click still shows an error.
 

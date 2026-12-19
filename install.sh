@@ -49,7 +49,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
@@ -62,6 +62,7 @@ DESCR=(
   "Interface design and prototyping"
   "Video editing"
   "Font manager: organize, compare and activate fonts, install Google Fonts and Noto"
+  "[TESTING/PREPARATION] Font editor: draw glyphs, spacing and kerning, export fonts (community app by Mapa404)"
   "Spreadsheets and data analysis"
   "Photo library and RAW developer"
   "Music workstation: beats, patterns and songs (early alpha)"
@@ -82,7 +83,7 @@ DESCR=(
 # Apps that have no stable release tag (v1.2.3, without a suffix) yet and are built from the main
 # branch instead. They are not
 # in TESTED and their description says so.
-PREVIEW=" fontcraft loopcraft scriptcraft stencilcraft "
+PREVIEW=" fontcraft glyphcraft loopcraft scriptcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
 TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
@@ -264,6 +265,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    glyphcraft) printf '%s' "${CRAFT_GLYPHCRAFT_URL:-https://github.com/Mapa404/glyphcraft.git}" ;;
     drawcraft) printf '%s' "${CRAFT_DRAWCRAFT_URL:-https://github.com/Achyuth-c21/drawcraft.git}" ;;
     pubcraft) printf '%s' "${CRAFT_PUBCRAFT_URL:-https://github.com/AlienTechSoftware/pubcraft.git}" ;;
     albumcraft) printf '%s' "${CRAFT_ALBUMCRAFT_URL:-https://github.com/kbarni/AlbumCraft.git}" ;;
@@ -712,6 +714,68 @@ echo "==> done: $APP"
 EOF_SCPKG
 }
 
+# GlyphCraft has no packaging/macos script, only crear-app.command (Spanish comments) that builds the
+# app in dist/ for macOS 11. This script does the same steps for Catalina and puts the app where the
+# others are found (target/macos-package).
+write_glyphcraft_package_script() {
+  BUILD_SCRIPT="$WORK/tools/glyphcraft-package.sh"
+  mkdir -p "$WORK/tools"
+  cat > "$BUILD_SCRIPT" <<'EOF_GCPKG'
+set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=10.15
+echo "==> building GlyphCraft (x86_64)"
+cargo build --release --target x86_64-apple-darwin
+VERSION=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
+OUT=target/macos-package
+APP="$OUT/GlyphCraft.app"
+echo "==> assembling $APP"
+rm -rf "$APP" target/GlyphCraft.iconset
+ICONS=target/GlyphCraft.iconset
+mkdir -p "$ICONS" "$APP/Contents/MacOS" "$APP/Contents/Resources"
+for t in 16 32 128 256 512; do
+  sips -z "$t" "$t" assets/icon.png --out "$ICONS/icon_${t}x${t}.png" >/dev/null
+  d=$((t * 2))
+  sips -z "$d" "$d" assets/icon.png --out "$ICONS/icon_${t}x${t}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONS" -o "$APP/Contents/Resources/GlyphCraft.icns"
+cp target/x86_64-apple-darwin/release/glyphcraft "$APP/Contents/MacOS/GlyphCraft"
+chmod +x "$APP/Contents/MacOS/GlyphCraft"
+cat > "$APP/Contents/Info.plist" <<PLIST_EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>GlyphCraft</string>
+    <key>CFBundleDisplayName</key><string>GlyphCraft</string>
+    <key>CFBundleIdentifier</key><string>app.glyphcraft.editor</string>
+    <key>CFBundleExecutable</key><string>GlyphCraft</string>
+    <key>CFBundleIconFile</key><string>GlyphCraft</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+    <key>CFBundleVersion</key><string>${VERSION}</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>es</string></array>
+    <key>LSApplicationCategoryType</key><string>public.app-category.graphics-design</string>
+    <key>LSMinimumSystemVersion</key><string>10.15</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSDesktopFolderUsageDescription</key><string>To export your fonts to the Desktop and open projects saved there.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>To open and save your projects.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>To open downloaded fonts and projects.</string>
+</dict>
+</plist>
+PLIST_EOF
+# the permission texts in each language come from the app itself
+for l in es en; do
+  mkdir -p "$APP/Contents/Resources/$l.lproj"
+  "$APP/Contents/MacOS/GlyphCraft" --infoplist-strings "$l" > "$APP/Contents/Resources/$l.lproj/InfoPlist.strings" || echo "warning: no permission texts for $l"
+done
+echo "==> signing (ad hoc)"
+xattr -cr "$APP"
+codesign --force --deep --sign - "$APP"
+echo "==> done: $APP"
+EOF_GCPKG
+}
+
 # ---- AlbumCraft's build tools and packaging -----------------------------------------------------
 # AlbumCraft plays videos through FFmpeg libraries that its own script (packaging/ffmpeg/build.sh)
 # builds: for Apple silicon and macOS 13.4, with Homebrew tools (Homebrew does not run on Catalina).
@@ -883,7 +947,7 @@ do_build() {
   # NoteCraft (from another maker) keeps its packaging in packaging/OSX; the others in packaging/macos.
   PKGDIR=packaging/macos
   if [ "$APP" = notecraft ]; then PKGDIR=packaging/OSX; fi
-  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ]; then PKGDIR=""; fi
+  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ] || [ "$APP" = glyphcraft ]; then PKGDIR=""; fi
   if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
   BUILD_SCRIPT=""
   if [ -n "$PKGDIR" ]; then
@@ -907,7 +971,11 @@ do_build() {
     BUILD_SCRIPT="./$PKGDIR/package.sh"
   else
     say "Lowering the minimum macOS version to 10.15"
-    if [ "$APP" = albumcraft ]; then write_albumcraft_package_script; else write_scriptcraft_package_script; fi
+    case "$APP" in
+      albumcraft) write_albumcraft_package_script ;;
+      glyphcraft) write_glyphcraft_package_script ;;
+      *) write_scriptcraft_package_script ;;
+    esac
   fi
 
   PATCH="$SCRIPT_DIR/patches/$APP.patch"
