@@ -99,6 +99,7 @@ Developers can also start Craftalina from the source (needs Rust, see "Build by 
    `packaging/macos/Info.plist.in`.
 2. **App-specific patches** in `patches/` where an app needs more (see the table). They apply to
    every new version; if an upstream change breaks one, the build stops with a clear message.
+   The [history of `install.sh` and the patches](docs/changes-install-and-patches.md) lists what changed and when.
 3. **A shorter build:** the build stops once the app is finished. The disk image (`.dmg`) is not
    built by default, because you do not need it to use the app (`CRAFT_DMG=1` builds it). Optionally,
    the command-line tool can be left out too (`CRAFT_SKIP_CLI=1`), which saves a lot of time. The two

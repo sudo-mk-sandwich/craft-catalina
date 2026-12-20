@@ -1,0 +1,82 @@
+# History of `install.sh` and the patches
+
+What changed in `install.sh` and in `patches/`, newest first. The dates are the days the change reached the
+repository. For the apps themselves (status, known problems) see the table in the [README](../README.md) and the
+pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
+[Releases](https://github.com/sudo-mk-sandwich/craft-catalina/releases).
+
+## Patch files at a glance
+
+| File | Used by | What it does |
+|---|---|---|
+| `patches/<app>.patch` | PhotoCraft (removed), CADCraft | Source patch, applied with `git apply` after the version change. CADCraft: see 2026-12-20 |
+| `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
+| `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
+| `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
+
+## 2026-12-20
+
+- **CADCraft** (in testing): `patches/cadcraft.patch` sets the file-dialog library `rfd` back from 0.18 to 0.17.2
+  (`Cargo.toml` and `Cargo.lock`). `rfd` 0.18 needs the framework UniformTypeIdentifiers (macOS 11+), and the
+  linker stopped with "framework not found UniformTypeIdentifiers". Version 0.17.2 does not need it and is already
+  used by SoundCraft, TextureCraft and MaterialCraft. LoopCraft and StencilCraft may need the same.
+
+## 2026-12-16 to 2026-12-19
+
+- **GlyphCraft** added (`install.sh`): the app has no packaging script for macOS 10.15 (only a script for macOS 11),
+  so `install.sh` writes its own one (build for x86_64, icon set from the app icon, `Info.plist` with minimum
+  version 10.15, ad-hoc signature). Built from the main branch (no release yet).
+- **DrawCraft** added: `install.sh` finds the finished app in `target/macos-package-x86_64` as well (build folder
+  and "copy to the ArtCraft suite" of Craftalina).
+- **PubCraft** added: like NoteCraft (pinned Rust version installed with `rustup`, app taken out of the `.dmg`).
+- **FontCraft** added (no patch; built from the main branch).
+- **Test switch for failures:** `CRAFT_SIMULATE_FAIL=build|undefined|framework|patch|early` (or a file
+  `~/craft-build/simulate-fail`) makes `install.sh` fail on purpose, to test the error screen of Craftalina.
+- The step "Lowering the minimum macOS version to 10.15" is now a visible line in the output.
+
+## 2026-12-15
+
+- **AlbumCraft** added (`patches/albumcraft.shim.c`, `patches/albumcraft.cargo-config.toml`): two system-audio
+  functions of macOS 14.2+ are replaced by stand-ins that answer "not supported", and `-bind_at_load` stops a
+  crash of a worker thread on Catalina. Built without the AI features (the ONNX runtime has no build for Intel and
+  Catalina). The app is built with its own `cargo build`, not with a packaging script.
+- ScriptCraft is built the same way (own build and package steps in `install.sh`).
+
+## 2026-12-09
+
+- **StencilCraft**: `patches/stencilcraft.shim.c` adds simple replacements for the class `UTType`, which the
+  save and open dialogs need (macOS 11+); the framework itself is a placeholder
+  (`patches/stencilcraft.stub-frameworks`).
+
+## 2026-12-08
+
+- **StencilCraft** first version of the placeholder framework and linker settings.
+
+## 2026-12-06
+
+- **PhotoCraft**: the source patch `patches/photocraft.patch` is replaced by `patches/photocraft.shim.c` and a linker
+  setting (the screen color picker calls two system functions from macOS 11; the shim answers for them).
+
+## 2026-12-04
+
+- **VectorCraft**: `patches/vectorcraft.shim.c` and linker setting (replacement for `CGPreflightScreenCaptureAccess`
+  and `CGRequestScreenCaptureAccess`; on Catalina they answer "allowed").
+- The progress filter of `install.sh` (for the progress bar of Craftalina) is now a small Perl script.
+
+## 2026-11-15
+
+- **Craft Anything**: placeholder for the framework AVFAudio and a replacement for
+  `CGPreflightScreenCaptureAccess` (`patches/craft-anything.*`).
+- **SoundCraft**: linker setting (system-audio capture needs macOS 14.2+; looked up only when used).
+
+## 2026-11-13 to 2026-11-14
+
+- First version of `install.sh`: lowers the minimum macOS version from 11.0 to 10.15, applies
+  `patches/<app>.patch` if there is one, builds the app locally.
+- **AniCraft** and **PhotoCraft**: first linker settings.
+
+## Notes
+
+- Entries before 2026-12-16 were put together from the file history of the repository, so small steps are missing.
+- A patch can stop working when an app changes the code it touches; the script then says
+  "patches/<app>.patch does not apply". Please open an issue in that case.
