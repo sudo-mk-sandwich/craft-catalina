@@ -22,7 +22,7 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## Tested
 
-Basic tests. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+Builds and runs with the two patches above (basic tests). Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
 ## Built from the main branch
 

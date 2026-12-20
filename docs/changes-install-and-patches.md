@@ -20,11 +20,11 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
   `rfd` back from 0.18 to 0.17.2 (`Cargo.toml` and `Cargo.lock`). `rfd` 0.18 needs the framework
   UniformTypeIdentifiers (macOS 11+), and the linker stopped with "framework not found UniformTypeIdentifiers".
   Version 0.17.2 does not need it and is already used by SoundCraft, TextureCraft and MaterialCraft. CADCraft is
-  tested (builds, starts; opening files by double-click now works in the current upstream version). The LoopCraft
-  patch is still in testing.
+  tested (builds, starts; opening files by double-click now works in the current upstream version). LoopCraft
+  is tested with both of its patches (see the next entry).
 - **LoopCraft**: `patches/loopcraft.cargo-config.toml` (the same linker setting as for SoundCraft): the audio library (cpal)
   references `AudioHardwareCreateProcessTap` and `AudioHardwareDestroyProcessTap` (macOS 14.2+), and the link stopped
-  with "Undefined symbols".
+  with "Undefined symbols". Builds and runs with both LoopCraft patches.
 - **StencilCraft**: the current upstream version builds without any patch change; its existing shim and placeholder
   stay as they are.
 
