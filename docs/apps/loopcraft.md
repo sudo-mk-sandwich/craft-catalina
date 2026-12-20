@@ -18,7 +18,7 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-`patches/loopcraft.patch` sets the file-dialog library `rfd` back from 0.18 to 0.17.2 (`Cargo.toml` and `Cargo.lock`). Version 0.18 needs the framework UniformTypeIdentifiers, which macOS 10.15 does not have; the build stopped at the link step. Version 0.17.2 does not need it. The rest of the app is built unchanged.
+`patches/loopcraft.patch` sets the file-dialog library `rfd` back from 0.18 to 0.17.2 (`Cargo.toml` and `Cargo.lock`). Version 0.18 needs the framework UniformTypeIdentifiers, which macOS 10.15 does not have; the build stopped at the link step. Version 0.17.2 does not need it. `patches/loopcraft.cargo-config.toml` is the same linker setting as for SoundCraft: the audio library looks up two system-audio-capture functions of macOS 14.2+ only when they are used, so the linker may leave them open. System-audio recording is not available on Catalina. The rest of the app is built unchanged.
 
 ## Tested
 
