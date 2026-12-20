@@ -9,17 +9,21 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 | File | Used by | What it does |
 |---|---|---|
-| `patches/<app>.patch` | PhotoCraft (removed), CADCraft | Source patch, applied with `git apply` after the version change. CADCraft: see 2026-12-20 |
+| `patches/<app>.patch` | CADCraft, LoopCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
 | `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
 
 ## 2026-12-20
 
-- **CADCraft** (in testing): `patches/cadcraft.patch` sets the file-dialog library `rfd` back from 0.18 to 0.17.2
-  (`Cargo.toml` and `Cargo.lock`). `rfd` 0.18 needs the framework UniformTypeIdentifiers (macOS 11+), and the
-  linker stopped with "framework not found UniformTypeIdentifiers". Version 0.17.2 does not need it and is already
-  used by SoundCraft, TextureCraft and MaterialCraft. LoopCraft and StencilCraft may need the same.
+- **CADCraft** and **LoopCraft**: `patches/cadcraft.patch` and `patches/loopcraft.patch` set the file-dialog library
+  `rfd` back from 0.18 to 0.17.2 (`Cargo.toml` and `Cargo.lock`). `rfd` 0.18 needs the framework
+  UniformTypeIdentifiers (macOS 11+), and the linker stopped with "framework not found UniformTypeIdentifiers".
+  Version 0.17.2 does not need it and is already used by SoundCraft, TextureCraft and MaterialCraft. CADCraft is
+  tested (builds, starts; opening files by double-click now works in the current upstream version). The LoopCraft
+  patch is still in testing.
+- **StencilCraft**: the current upstream version builds without any patch change; its existing shim and placeholder
+  stay as they are.
 
 ## 2026-12-16 to 2026-12-19
 

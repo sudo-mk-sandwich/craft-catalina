@@ -1,0 +1,105 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 9385ce2..d6c089e 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1254,7 +1254,7 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+  "parking_lot",
+  "percent-encoding",
+- "pollster",
++ "pollster 1.0.1",
+  "profiling",
+  "raw-window-handle",
+  "send_wrapper",
+@@ -1358,7 +1358,7 @@ dependencies = [
+  "image",
+  "kittest",
+  "log",
+- "pollster",
++ "pollster 1.0.1",
+  "serde",
+  "toml",
+  "wgpu",
+@@ -2871,7 +2871,6 @@ dependencies = [
+  "objc2-core-foundation",
+  "objc2-core-graphics",
+  "objc2-foundation 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+ ]
+ 
+ [[package]]
+@@ -3142,7 +3141,7 @@ dependencies = [
+  "objc2-link-presentation",
+  "objc2-quartz-core 0.2.2",
+  "objc2-symbols",
+- "objc2-uniform-type-identifiers 0.2.2",
++ "objc2-uniform-type-identifiers",
+  "objc2-user-notifications",
+ ]
+ 
+@@ -3169,16 +3168,6 @@ dependencies = [
+  "objc2-foundation 0.2.2",
+ ]
+ 
+-[[package]]
+-name = "objc2-uniform-type-identifiers"
+-version = "0.3.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7902ac02859fc1f7045f8b598c63f1ae0cc7efeaa06a9bc9f3d9a3c955974fa4"
+-dependencies = [
+- "objc2 0.6.5",
+- "objc2-foundation 0.3.2",
+-]
+-
+ [[package]]
+ name = "objc2-user-notifications"
+ version = "0.2.2"
+@@ -3449,6 +3438,12 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "pollster"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
++
+ [[package]]
+ name = "pollster"
+ version = "1.0.1"
+@@ -3677,9 +3672,9 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
+ 
+ [[package]]
+ name = "rfd"
+-version = "0.18.0"
++version = "0.17.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c4b9d4857b10297ffb0f64cae711e983a7aeaee561848d56d429d3858bd8ed93"
++checksum = "20dafead71c16a34e1ff357ddefc8afc11e7d51d6d2b9fbd07eaa48e3e540220"
+ dependencies = [
+  "block2 0.6.2",
+  "dispatch2",
+@@ -3690,9 +3685,8 @@ dependencies = [
+  "objc2-app-kit 0.3.2",
+  "objc2-core-foundation",
+  "objc2-foundation 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+  "percent-encoding",
+- "pollster",
++ "pollster 0.4.0",
+  "raw-window-handle",
+  "wasm-bindgen",
+  "wasm-bindgen-futures",
+diff --git a/Cargo.toml b/Cargo.toml
+index 8d67349..7e57895 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -52,7 +52,7 @@ symphonia = { version = "0.5", features = ["all"] }
+ egui = "0.37"
+ eframe = { version = "0.37", default-features = false }
+ egui_kittest = "0.37"
+-rfd = "0.18"
++rfd = "0.17"
+ cpal = { git = "https://github.com/storytold/cpal", rev = "46a1628163deed5c3304e042897cf061df6e6ab1" }
+ # MIDI input ports (MIT); the desktop app only.
+ midir = "=0.11.2"

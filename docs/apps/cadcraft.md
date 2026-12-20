@@ -18,15 +18,15 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-No change. The app is built unchanged from the official source code.
+`patches/cadcraft.patch` sets the file-dialog library `rfd` back from 0.18 to 0.17.2 (`Cargo.toml` and `Cargo.lock`). Version 0.18 needs the framework UniformTypeIdentifiers, which macOS 10.15 does not have; the build stopped at the link step with "framework not found UniformTypeIdentifiers". Version 0.17.2 does not need it. The rest of the app is built unchanged.
 
 ## Tested
 
-Basic tests (the app starts, documents can be opened and saved). Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+Builds, starts, basic tests. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
-## Known issue: double-clicking files in Finder
+## Double-clicking files in Finder
 
-The app starts, but shows "The document ... could not be opened ... cannot open files in the ... format". Opening the same file with **File > Open** inside the app works. This is probably a bug of the app itself (the apps are still in alpha), not of the Catalina build; it has not been compared with a newer macOS.
+In the current version, opening a file by double-click works. Older versions showed "The document ... could not be opened"; that was fixed upstream.
 
 ## Other Craft apps on Catalina
 

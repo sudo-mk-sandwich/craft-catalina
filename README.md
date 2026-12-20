@@ -124,7 +124,7 @@ Feature requests are welcome too: just open an issue.
 |---|---|---|
 | [AlbumCraft](docs/apps/albumcraft.md)<br>([Source](https://github.com/kbarni/AlbumCraft)) | `patches/albumcraft.shim.c` and linker setting: the audio library knows the system-audio capture of macOS 14.2+ (the shim answers "not supported" for its two functions), and the libraries bind all system functions at start (a worker thread crashed on Catalina otherwise). Built without the AI features; see note below | ✅ builds, basic tests (library, editor, export, videos with sound, slideshow); no AI features |
 | [AniCraft](docs/apps/anicraft.md)<br>([Source](https://github.com/storytold/anicraft)) | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
-| [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | none | ✅ basic tests; double-click issue (see below) |
+| [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | `patches/cadcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11 and the build stopped at the link step) | ✅ basic tests; opening files by double-click works in the current version |
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
 | [DeckCraft](docs/apps/deckcraft.md)<br>([Source](https://github.com/storytold/deckcraft)) | none | ✅ basic tests |
 | [DesignCraft](docs/apps/designcraft.md)<br>([Source](https://github.com/storytold/designcraft)) | none | ✅ basic tests |
@@ -136,7 +136,7 @@ Feature requests are welcome too: just open an issue.
 | [GlyphCraft](docs/apps/glyphcraft.md)<br>([Source](https://github.com/Mapa404/glyphcraft)) | none (built from Mapa404/glyphcraft; see note below) | ✅ builds, basic tests (save, font export, File > Open); double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |
 | [LightCraft](docs/apps/lightcraft.md)<br>([Source](https://github.com/storytold/lightcraft)) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
-| [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | none | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
+| [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | `patches/loopcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11 and the build stopped at the link step) | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [MailCraft](docs/apps/mailcraft.md)<br>([Source](https://github.com/UCS-Care-Group/mailcraft)) | none (built from UCS-Care-Group/mailcraft; see note below) | ✅ starts and runs; no mail account set up, mail functions not tested |
 | [MaterialCraft](docs/apps/materialcraft.md)<br>([Source](https://github.com/storytold/materialcraft)) | none | ✅ basic tests; double-click issue (see below) |
 | [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
@@ -151,11 +151,11 @@ Feature requests are welcome too: just open an issue.
 | [VectorCraft](docs/apps/vectorcraft.md)<br>([Source](https://github.com/storytold/vectorcraft)) | `patches/vectorcraft.*`: a replacement for two screen-capture functions that exist only from macOS 11 (`CGPreflightScreenCaptureAccess`, `CGRequestScreenCaptureAccess`); on Catalina they answer "allowed" | ✅ builds; the screen color picker is not tested yet |
 | [WordCraft](docs/apps/wordcraft.md)<br>([Source](https://github.com/storytold/wordcraft)) | none | ✅ basic tests |
 
-**Double-clicking files in Finder:** in SoundCraft, CADCraft, TextureCraft, MaterialCraft, LoopCraft, StencilCraft, ScriptCraft, PubCraft, DrawCraft and GlyphCraft the app
+**Double-clicking files in Finder:** in SoundCraft, TextureCraft, MaterialCraft, LoopCraft, StencilCraft, ScriptCraft, PubCraft, DrawCraft and GlyphCraft the app
 starts but shows "The document ... could not be opened. ... cannot open files in the ... format".
 Opening the same file with **File > Open** inside the app works. This is probably a bug of the
 apps themselves (the apps are still in alpha), not of the Catalina build; it has not been compared
-with a newer macOS.
+with a newer macOS. CADCraft no longer has this problem in its current version; the other apps may follow with their next upstream update.
 
 **Craft Anything is experimental on Catalina.** It is a tool that inspects and controls other
 apps and uses system functions that do not exist on macOS 10.15. To make it build, the script adds a

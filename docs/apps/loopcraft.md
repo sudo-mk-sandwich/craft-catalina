@@ -18,7 +18,7 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-No change. The app is built unchanged from the official source code.
+`patches/loopcraft.patch` sets the file-dialog library `rfd` back from 0.18 to 0.17.2 (`Cargo.toml` and `Cargo.lock`). Version 0.18 needs the framework UniformTypeIdentifiers, which macOS 10.15 does not have; the build stopped at the link step. Version 0.17.2 does not need it. The rest of the app is built unchanged.
 
 ## Tested
 
