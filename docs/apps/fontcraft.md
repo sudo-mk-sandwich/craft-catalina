@@ -22,10 +22,6 @@ No change to the source code. Only the minimum macOS version is lowered to 10.15
 
 The app builds and starts. Downloading a font from the collections and activating it works, and the font shows up in other apps. Other functions are not tested. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
-## Built from the main branch
-
-There is no stable release of this app yet, so it is built from the current state of the main branch, which can be unfinished.
-
 ## Other Craft apps on Catalina
 
 See the [full list](../../README.md#status) of apps and their status.

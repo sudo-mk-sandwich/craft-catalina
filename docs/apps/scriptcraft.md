@@ -22,10 +22,6 @@ No change to the source code. ScriptCraft has no packaging script, so `install.s
 
 The app builds, starts, saves documents and opens them with **File > Open**. Other functions are not tested. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
-## Built from the main branch
-
-There is no stable release of this app yet, so it is built from the current state of the main branch, which can be unfinished.
-
 ## Known issue: double-clicking files in Finder
 
 Double-clicking a `.fountain` or `.fdx` file starts the app but shows "The document ... could not be opened. ScriptCraft cannot open files of this type." Opening the same file with **File > Open** inside the app works. The app does not declare the file types it opens, so macOS also cannot link them to it by itself: in the Finder choose Get Info > Open with > ScriptCraft once. This is probably a limit of the app itself, not of the Catalina build.

@@ -16,6 +16,11 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 ## 2026-12-22
 
+- **Weekly upstream check** (`.github/workflows/check-upstream.yml`, `.github/scripts/check-upstream.sh`): opens an
+  issue here when an app that is built with our own package script gets its own macOS packaging upstream (known files
+  are listed in `.github/upstream-baseline.txt`), or when an app on the PREVIEW list gets a stable release tag.
+- **FontCraft** and **ScriptCraft** now have stable release tags (v0.1.0, v0.5.1), so they are removed from the
+  PREVIEW list; `install.sh` builds the newest stable tag, as it does for every app that has one.
 - **LoreCraft** added (`install.sh`, `patches/lorecraft.cargo-config.toml`; not tested yet): the project has no macOS
   packaging, so `install.sh` writes its own package script (build of `lorecraft-ui` for x86_64, icon set from
   `assets/icons/mascot.png`, `Info.plist` with minimum version 10.15 and the file type `.lorecraft`, ad-hoc signature).
