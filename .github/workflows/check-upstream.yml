@@ -1,0 +1,30 @@
+name: Check upstream
+
+# Once a week: looks at the upstream repositories of the apps that install.sh handles specially
+# (own package script, or built from the main branch) and opens an issue here when upstream got its
+# own macOS packaging or a stable release. See .github/scripts/check-upstream.sh.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only print what would be reported (no issues)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the upstream repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+        run: bash .github/scripts/check-upstream.sh
