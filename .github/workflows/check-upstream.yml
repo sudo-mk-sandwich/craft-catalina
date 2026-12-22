@@ -1,11 +1,13 @@
 name: Check upstream
 
-# Once a week: looks at the upstream repositories of the apps that install.sh handles specially
+# Once a week (Thursday afternoon): looks at the upstream repositories of the apps that install.sh handles specially
 # (own package script, or built from the main branch) and opens an issue here when upstream got its
 # own macOS packaging or a stable release. See .github/scripts/check-upstream.sh.
 on:
   schedule:
-    - cron: '17 6 * * 1'
+    # Thursday 17:07 German time (summer and winter)
+    - cron: '7 17 * * 4'
+      timezone: 'Europe/Berlin'
   workflow_dispatch:
     inputs:
       dry_run:
