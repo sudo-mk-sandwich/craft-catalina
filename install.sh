@@ -460,20 +460,30 @@ action_info() { # action_info <app>
 }
 
 # Which app of the suite is this bundle? The answer does not depend on the file name, so a renamed
-# app (Acrobat.app = PdfCraft) is still recognized: the last part of its bundle identifier
-# (ai.storyteller.pdfcraft) names the app. Only a bundle without a readable identifier is matched
-# by its file name, written in lower case without spaces or hyphens (WordCraft.app = wordcraft,
+# app (Acrobat.app = PdfCraft) is still recognized: a part of its bundle identifier names the app.
+# The last part comes first (ai.storyteller.pdfcraft), then the earlier ones, for identifiers like
+# app.glyphcraft.editor or com.scriptcraft.app. A bundle whose identifier names no app is matched by
+# its file name, written in lower case without spaces or hyphens (WordCraft.app = wordcraft,
 # "Craft Anything.app" = craft-anything).
 norm_name() { printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -d ' _-'; }
 
-app_of_bundle() { # app_of_bundle <bundle>   prints the app name, or nothing
-  local d="$1" id key a
-  id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$d/Contents/Info.plist" 2>/dev/null || true)"
-  if [ -n "$id" ]; then key="$(norm_name "${id##*.}")"; else key="$(norm_name "$(basename "$d" .app)")"; fi
+suite_app() { # suite_app <text>   prints the app of that name, or fails
+  local key a
+  key="$(norm_name "$1")"
   for a in "${APPS[@]}"; do
     if [ "$key" = "$(norm_name "$a")" ]; then printf '%s' "$a"; return 0; fi
   done
-  return 0
+  return 1
+}
+
+app_of_bundle() { # app_of_bundle <bundle>   prints the app name, or nothing
+  local d="$1" id
+  id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$d/Contents/Info.plist" 2>/dev/null || true)"
+  while [ -n "$id" ]; do
+    if suite_app "${id##*.}"; then return 0; fi
+    case "$id" in *.*) id="${id%.*}" ;; *) id="" ;; esac
+  done
+  suite_app "$(basename "$d" .app)" || true
 }
 
 # The places where installed apps are looked for.

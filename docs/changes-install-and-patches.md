@@ -16,7 +16,10 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 ## 2026-12-22
 
-- **LoreCraft** is marked as tested in `install.sh`. The weekly upstream check runs on Friday night (German time).
+- Fixed: ScriptCraft, GlyphCraft, LoreCraft and DrawCraft were not recognized as installed (Craftalina showed no
+  status for them), because the last part of their bundle identifier is not the app name. `install.sh` now also
+  looks at the other parts of the identifier and at the file name.
+- **LoreCraft** is marked as tested in `install.sh`. The weekly upstream check runs on Thursdays at 17:07 (German time).
 - README: the notes on single apps moved to their pages in `docs/apps/` (maker and license added there); the table links them.
 - **Weekly upstream check** (`.github/workflows/check-upstream.yml`, `.github/scripts/check-upstream.sh`): opens an
   issue here when an app that is built with our own package script gets its own macOS packaging upstream (known files
