@@ -2,6 +2,8 @@
 
 Source code: [NoJuanNobody/scriptcraft](https://github.com/NoJuanNobody/scriptcraft)
 
+Made by [NoJuanNobody](https://github.com/NoJuanNobody) (not the storytold account). License: MIT or Apache-2.0.
+
 ScriptCraft is the screenwriting app (Final Draft `.fdx` and Fountain files, PDF export), a community app in the style of the Craft apps. Officially it targets macOS 11 or newer. This page explains how to get ScriptCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with its developer.
 
 ## Install

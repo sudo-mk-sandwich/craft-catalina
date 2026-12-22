@@ -2,6 +2,8 @@
 
 Source code: [dcore-labs/LoreCraft](https://github.com/dcore-labs/LoreCraft)
 
+Made by [D-Core Labs](https://github.com/dcore-labs) (not the storytold account). License: MIT or Apache-2.0.
+
 LoreCraft is an offline narrative editor for games and worldbuilding: a story graph with a story spine and side branches, scene and dialogue editing, a distraction-free focus mode, drawings and attached images or audio, and exports to Fountain, Markdown, plain text and JSON. Projects are saved as readable `.lorecraft` files. It is a community app in the style of the Craft apps. It has releases for Windows and Linux; there is no official macOS build. This page explains how to get LoreCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with its developer.
 
 ## Install

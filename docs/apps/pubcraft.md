@@ -2,6 +2,8 @@
 
 Source code: [AlienTechSoftware/pubcraft](https://github.com/AlienTechSoftware/pubcraft)
 
+Made by [AlienTech Software](https://github.com/AlienTechSoftware) (not the storytold account). License: MIT or Apache-2.0.
+
 PubCraft is a desktop publishing app (pages, text boxes, shapes, pictures, mail merge, PDF export) that opens Publisher `.pub` files, a community app by AlienTech Software in the style of the Craft apps. Officially it targets macOS 11 or newer. This page explains how to get PubCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with its developer.
 
 ## Install

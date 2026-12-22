@@ -2,6 +2,8 @@
 
 Source code: [AlienTechSoftware/notecraft](https://github.com/AlienTechSoftware/notecraft)
 
+Made by [AlienTech Software](https://github.com/AlienTechSoftware) (not the storytold account). License: MIT or Apache-2.0.
+
 NoteCraft is the notes app (notebooks, sections and pages, OneNote import), a community app by [AlienTech Software](https://github.com/AlienTechSoftware/notecraft), part of the Craft app family. Officially the Craft apps need macOS 11 or newer. This page
 explains how to get NoteCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the
 unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with the ArtCraft team.

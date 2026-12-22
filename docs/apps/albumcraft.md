@@ -2,6 +2,8 @@
 
 Source code: [kbarni/AlbumCraft](https://github.com/kbarni/AlbumCraft)
 
+Made by [kbarni](https://github.com/kbarni) (not the storytold account). License: MIT or Apache-2.0.
+
 AlbumCraft is a photo and video organizer with a non-destructive editor, a community app in the style of the Craft apps. The official download is for Apple silicon and macOS 13.4 or newer. This page explains how to get AlbumCraft running on **macOS 10.15 Catalina** on an Intel Mac, without the AI features. It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with its developer.
 
 ## Install

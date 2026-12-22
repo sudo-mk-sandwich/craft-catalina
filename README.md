@@ -122,30 +122,30 @@ Feature requests are welcome too: just open an issue.
 
 | App | Patch | Tested on Catalina |
 |---|---|---|
-| [AlbumCraft](docs/apps/albumcraft.md)<br>([Source](https://github.com/kbarni/AlbumCraft)) | `patches/albumcraft.shim.c` and linker setting: the audio library knows the system-audio capture of macOS 14.2+ (the shim answers "not supported" for its two functions), and the libraries bind all system functions at start (a worker thread crashed on Catalina otherwise). Built without the AI features; see note below | ✅ builds, basic tests (library, editor, export, videos with sound, slideshow); no AI features |
+| [AlbumCraft](docs/apps/albumcraft.md)<br>([Source](https://github.com/kbarni/AlbumCraft)) | `patches/albumcraft.shim.c` and linker setting: the audio library knows the system-audio capture of macOS 14.2+ (the shim answers "not supported" for its two functions), and the libraries bind all system functions at start (a worker thread crashed on Catalina otherwise). Built without the AI features; [details](docs/apps/albumcraft.md#what-is-changed-for-catalina) | ✅ builds, basic tests (library, editor, export, videos with sound, slideshow); no AI features |
 | [AniCraft](docs/apps/anicraft.md)<br>([Source](https://github.com/storytold/anicraft)) | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
-| [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | `patches/cadcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11 and the build stopped at the link step) | ✅ basic tests; opening files by double-click works in the current version |
-| [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` (see below) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
+| [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | `patches/cadcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11 and the build stopped at the link step) | ✅ basic tests |
+| [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` [details](docs/apps/craft-anything.md#what-is-changed-for-catalina) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
 | [DeckCraft](docs/apps/deckcraft.md)<br>([Source](https://github.com/storytold/deckcraft)) | none | ✅ basic tests |
 | [DesignCraft](docs/apps/designcraft.md)<br>([Source](https://github.com/storytold/designcraft)) | none | ✅ basic tests |
-| [DrawCraft](docs/apps/drawcraft.md)<br>([Source](https://github.com/Achyuth-c21/drawcraft)) | none (built from Achyuth-c21/drawcraft; see note below) | ✅ builds, basic tests (PNG export); double-click issue (see below) |
+| [DrawCraft](docs/apps/drawcraft.md)<br>([Source](https://github.com/Achyuth-c21/drawcraft)) | none (built from Achyuth-c21/drawcraft; [details](docs/apps/drawcraft.md#what-is-changed-for-catalina)) | ✅ builds, basic tests (PNG export); double-click issue (see below) |
 | [EffectCraft](docs/apps/effectcraft.md)<br>([Source](https://github.com/storytold/effectcraft)) | none | ✅ basic tests |
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | none | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
 | [FontCraft](docs/apps/fontcraft.md)<br>([Source](https://github.com/storytold/fontcraft)) | none | ✅ builds, basic tests (download and activation of fonts) |
-| [GlyphCraft](docs/apps/glyphcraft.md)<br>([Source](https://github.com/Mapa404/glyphcraft)) | none (built from Mapa404/glyphcraft; see note below) | ✅ builds, basic tests (save, font export, File > Open); double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
+| [GlyphCraft](docs/apps/glyphcraft.md)<br>([Source](https://github.com/Mapa404/glyphcraft)) | none (built from Mapa404/glyphcraft; [details](docs/apps/glyphcraft.md#what-is-changed-for-catalina)) | ✅ builds, basic tests (save, font export, File > Open); double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |
 | [LightCraft](docs/apps/lightcraft.md)<br>([Source](https://github.com/storytold/lightcraft)) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
 | [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | `patches/loopcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11 and the build stopped at the link step); and the linker setting `patches/loopcraft.cargo-config.toml` (same as SoundCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
-| [LoreCraft](docs/apps/lorecraft.md)<br>([Source](https://github.com/dcore-labs/LoreCraft)) | none to the source code; `patches/lorecraft.cargo-config.toml` (same linker setting as SoundCraft: system-audio capture needs macOS 14.2+); built from dcore-labs/LoreCraft with a package script written by `install.sh` (see note below) | prepared, **not tested yet** |
-| [MailCraft](docs/apps/mailcraft.md)<br>([Source](https://github.com/UCS-Care-Group/mailcraft)) | none (built from UCS-Care-Group/mailcraft; see note below) | ✅ starts and runs; no mail account set up, mail functions not tested |
+| [LoreCraft](docs/apps/lorecraft.md)<br>([Source](https://github.com/dcore-labs/LoreCraft)) | none to the source code; `patches/lorecraft.cargo-config.toml` (same linker setting as SoundCraft: system-audio capture needs macOS 14.2+); built from dcore-labs/LoreCraft with a package script written by `install.sh` ([details](docs/apps/lorecraft.md#what-is-changed-for-catalina)) | prepared, **not tested yet** |
+| [MailCraft](docs/apps/mailcraft.md)<br>([Source](https://github.com/UCS-Care-Group/mailcraft)) | none (built from UCS-Care-Group/mailcraft; [details](docs/apps/mailcraft.md#what-is-changed-for-catalina)) | ✅ starts and runs; no mail account set up, mail functions not tested |
 | [MaterialCraft](docs/apps/materialcraft.md)<br>([Source](https://github.com/storytold/materialcraft)) | none | ✅ basic tests; double-click issue (see below) |
-| [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
+| [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; [details](docs/apps/notecraft.md#what-is-changed-for-catalina)) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
 | [PdfCraft](docs/apps/pdfcraft.md)<br>([Source](https://github.com/storytold/pdfcraft)) | none | ✅ basic tests |
 | [PhotoCraft](docs/apps/photocraft.md)<br>([Source](https://github.com/storytold/photocraft)) | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | ✅ basic tests, screen color picker |
-| [PubCraft](docs/apps/pubcraft.md)<br>([Source](https://github.com/AlienTechSoftware/pubcraft)) | none (built from AlienTechSoftware/pubcraft; see note below) | ✅ builds, basic tests (save, PDF export, File > Open); double-click issue (see below) |
-| [ScriptCraft](docs/apps/scriptcraft.md)<br>([Source](https://github.com/NoJuanNobody/scriptcraft)) | none (built from NoJuanNobody/scriptcraft; see note below) | ✅ builds, basic tests (save, and open with **File > Open**); double-click issue (see below) |
-| [SolidCraft](docs/apps/solidcraft.md)<br>([Source](https://github.com/tangency-labs/solidcraft)) | none (built from tangency-labs/solidcraft; see note below) | ✅ basic tests |
+| [PubCraft](docs/apps/pubcraft.md)<br>([Source](https://github.com/AlienTechSoftware/pubcraft)) | none (built from AlienTechSoftware/pubcraft; [details](docs/apps/pubcraft.md#what-is-changed-for-catalina)) | ✅ builds, basic tests (save, PDF export, File > Open); double-click issue (see below) |
+| [ScriptCraft](docs/apps/scriptcraft.md)<br>([Source](https://github.com/NoJuanNobody/scriptcraft)) | none (built from NoJuanNobody/scriptcraft; [details](docs/apps/scriptcraft.md#what-is-changed-for-catalina)) | ✅ builds, basic tests (save, and open with **File > Open**); double-click issue (see below) |
+| [SolidCraft](docs/apps/solidcraft.md)<br>([Source](https://github.com/tangency-labs/solidcraft)) | none (built from tangency-labs/solidcraft; [details](docs/apps/solidcraft.md#what-is-changed-for-catalina)) | ✅ basic tests; please build it on your own Mac and do not pass the build on ([why](docs/apps/solidcraft.md#please-do-not-pass-the-build-on)) |
 | [SoundCraft](docs/apps/soundcraft.md)<br>([Source](https://github.com/storytold/soundcraft)) | linker setting `patches/soundcraft.cargo-config.toml` (same as AniCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests, recording works; system-audio recording is not available; double-click issue (see below) |
 | [StencilCraft](docs/apps/stencilcraft.md)<br>([Source](https://github.com/storytold/stencilcraft)) | `patches/stencilcraft.shim.c` and linker setting: macOS 10.15 does not have the framework UniformTypeIdentifiers (placeholder) and the class UTType that the save and open dialogs need (the shim adds simple replacements) | ✅ basic tests; double-click issue (see below); Cmd+N, Cmd+O, Cmd+S and Cmd+Shift+S do nothing, the menu entries work (a StencilCraft bug, not related to Catalina). There is no stable release yet (only nightly builds), so it is built from the current state of the main branch, which can be unfinished |
 | [TextureCraft](docs/apps/texturecraft.md)<br>([Source](https://github.com/storytold/texturecraft)) | none | ✅ basic tests; double-click issue (see below) |
@@ -156,60 +156,7 @@ Feature requests are welcome too: just open an issue.
 starts but shows "The document ... could not be opened. ... cannot open files in the ... format".
 Opening the same file with **File > Open** inside the app works. This is probably a bug of the
 apps themselves (the apps are still in alpha), not of the Catalina build; it has not been compared
-with a newer macOS. CADCraft no longer has this problem in its current version; the other apps may follow with their next upstream update.
-
-**Craft Anything is experimental on Catalina.** It is a tool that inspects and controls other
-apps and uses system functions that do not exist on macOS 10.15. To make it build, the script adds a
-placeholder for the missing framework `AVFAudio` and a small replacement for
-`CGPreflightScreenCaptureAccess` (screen recording permission check, macOS 11+; on Catalina it
-answers "allowed"). Functions that need newer system features may be missing or may fail in ways
-that are hard to predict.
-
-**MailCraft and SolidCraft** belong to the Craft family but are not made by the storytold account:
-MailCraft comes from [UCS-Care-Group/mailcraft](https://github.com/UCS-Care-Group/mailcraft),
-SolidCraft from [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft). The script
-builds them the same way. A source build of MailCraft has no Google sign-in (the project injects that
-registration only into its own releases); other account types are not affected by this.
-SolidCraft's brand, look and name are licensed separately (`LICENSE-BRAND`): building it for
-yourself is allowed, but distributing a build under the SolidCraft name needs the maintainers'
-written permission. So please build SolidCraft **on your own Mac or in your own fork** and do not
-pass the result on.
-
-**NoteCraft** is a community app by [AlienTech Software](https://github.com/AlienTechSoftware/notecraft)
-(MIT or Apache-2.0). Its macOS packaging is different from the other apps' (`packaging/OSX`, it
-has no switches for the disk image or the CLI), so the script handles it separately: it needs the
-tools `jq` and `cmake`. Homebrew does not run on Catalina, so the script fetches them itself into its
-build folder, if they are missing (the official cmake download, about 78 MB, checked against a
-fixed checksum; for jq a small stand-in that can read the one value the packaging needs). Nothing is
-installed on your system. It then installs the Rust version the project pins, builds the Intel disk image and takes `NoteCraft.app` out of it.
-
-**PubCraft** is a desktop publishing app (it opens Publisher files) by the same maker, [AlienTech Software](https://github.com/AlienTechSoftware/pubcraft)
-(MIT or Apache-2.0). It is packaged like NoteCraft, so the script handles it the same way (pinned Rust version, Intel disk image, the app is taken out of it), but it needs neither `jq` nor `cmake`. PubCraft does not declare the file types it opens, so macOS cannot link `.pubx` files to it by itself (in the Finder: Get Info > Open with > Pubcraft); a double-click then still shows an error, use **File > Open**.
-
-**GlyphCraft** is a font editor (glyph drawing, spacing and kerning, masters, export of OTF/TTF/WOFF) by [Mapa404](https://github.com/Mapa404/glyphcraft) (MIT), written in Rust with OpenGL (no Metal needed). Its project files (`.tipo`) are not linked to the app by macOS: in the Finder choose Get Info > Open with > GlyphCraft once; a double-click then still shows an error, use **File > Open**. The project builds its app with its own script (`crear-app.command`) for macOS 11, so `install.sh` writes a small script that does the same steps for Catalina: build for Intel, icon, `Info.plist` with the minimum version 10.15, signing. There is no release yet, so it is built from the main branch.
-
-**LoreCraft** is an offline narrative editor for games and worldbuilding (story graph, dialogue and scene editing, export to Fountain, Markdown and engine JSON) by [D-Core Labs](https://github.com/dcore-labs/LoreCraft) (MIT or Apache-2.0), written in Rust with OpenGL (no Metal needed). The project has releases for Windows and Linux only and no macOS packaging, so `install.sh` writes a small script that builds the program (`lorecraft-ui` only, not the command-line tool and the MCP server) for Intel and assembles the app: icon, `Info.plist` with the minimum version 10.15 and the file type `.lorecraft`, signing.
-
-**DrawCraft** is a hand-drawn diagram and whiteboard app (it opens Excalidraw files) by [Achyuth-c21](https://github.com/Achyuth-c21/drawcraft) (MIT), written in Rust like the Craft apps. It is packaged in the Craft way, so it needs no changes: only the minimum macOS version is lowered. macOS links `.drawcraft` files to VectorCraft by default (Finder: Get Info > Open with > DrawCraft); a double-click still shows an error.
-
-**ScriptCraft** is a screenwriting app (Final Draft `.fdx` and Fountain files, PDF export) by
-[NoJuanNobody](https://github.com/NoJuanNobody/scriptcraft) (MIT or Apache-2.0), written in Rust like the Craft apps. It has no
-packaging script, so the script builds it with cargo (Intel only) and puts the program into an app
-bundle itself, the same way the project's release workflow does, with the minimum macOS version set to
-10.15. The command line tool `scriptcraft-cli` is placed next to the app. ScriptCraft does not declare
-the file types it opens, so macOS cannot link `.fountain` and `.fdx` files to it by itself (in the
-Finder: Get Info > Open with > ScriptCraft).
-
-**AlbumCraft** is a photo and video organizer with a non-destructive editor by
-[kbarni](https://github.com/kbarni/AlbumCraft) (MIT or Apache-2.0). The project releases it for
-Apple silicon and macOS 13.4 only, so the script does more here than for the other apps: it builds
-the FFmpeg libraries for videos itself (the project's own script, adapted: minimum macOS 10.15, and
-without the x86 assembly code, which makes decoding slower), gets the needed build tools meson,
-ninja and pkgconf from pip into its build folder (Homebrew does not run on Catalina; nothing is
-installed on your system), builds the program with cargo and puts it into an app bundle. **The AI
-features (smart search, tag suggestions, finding faces) are not included:** they need ONNX Runtime,
-which is only available for macOS 13.4 and newer. Everything else, including videos, is built and tested. AlbumCraft's own update check offers the Apple
-silicon download; update with this script (or Craftalina) instead.
+with a newer macOS.
 
 ## Build on GitHub (no Mac needed)
 

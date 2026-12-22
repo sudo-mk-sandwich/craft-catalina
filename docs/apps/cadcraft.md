@@ -24,10 +24,6 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 Builds, starts, basic tests. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
-## Double-clicking files in Finder
-
-In the current version, opening a file by double-click works. Older versions showed "The document ... could not be opened"; that was fixed upstream.
-
 ## Other Craft apps on Catalina
 
 See the [full list](../../README.md#status) of apps and their status.

@@ -2,6 +2,8 @@
 
 Source code: [Mapa404/glyphcraft](https://github.com/Mapa404/glyphcraft)
 
+Made by [Mapa404](https://github.com/Mapa404) (not the storytold account). License: MIT.
+
 GlyphCraft is a font editor: you draw each glyph with Bézier curves, set spacing and kerning, work with masters and interpolation, and export OTF, TTF, WOFF and variable fonts. It is a community app in the style of the Craft apps. Officially it targets macOS 11 or newer. This page explains how to get GlyphCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with its developer.
 
 ## Install
