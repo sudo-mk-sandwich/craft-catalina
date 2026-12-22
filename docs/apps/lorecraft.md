@@ -22,7 +22,11 @@ No change to the source code. The project has no macOS packaging, so `install.sh
 
 ## Tested
 
-Not tested yet. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+Builds, starts, basic tests. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+
+## Known issue: double-clicking files in Finder
+
+Double-clicking a `.lorecraft` file starts the app but shows "The document ... could not be opened. LoreCraft cannot open files in the "LoreCraft Project" format." Opening the same file inside the app works. This is probably a limit of the app itself, not of the Catalina build.
 
 ## Other Craft apps on Catalina
 

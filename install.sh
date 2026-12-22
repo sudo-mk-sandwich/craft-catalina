@@ -87,7 +87,7 @@ DESCR=(
 PREVIEW=" glyphcraft loopcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }
