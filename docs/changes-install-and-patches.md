@@ -10,9 +10,17 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 | File | Used by | What it does |
 |---|---|---|
 | `patches/<app>.patch` | CADCraft, LoopCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
-| `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, LoopCraft, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
+| `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, LoopCraft, LoreCraft, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
+
+## 2026-12-22
+
+- **LoreCraft** added (`install.sh`, `patches/lorecraft.cargo-config.toml`; not tested yet): the project has no macOS
+  packaging, so `install.sh` writes its own package script (build of `lorecraft-ui` for x86_64, icon set from
+  `assets/icons/mascot.png`, `Info.plist` with minimum version 10.15 and the file type `.lorecraft`, ad-hoc signature).
+  The linker setting is the same as for SoundCraft and LoopCraft (`AudioHardwareCreateProcessTap` and
+  `AudioHardwareDestroyProcessTap`, macOS 14.2+, are referenced by the audio library cpal 0.18).
 
 ## 2026-12-20
 

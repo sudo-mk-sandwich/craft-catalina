@@ -49,7 +49,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
@@ -66,6 +66,7 @@ DESCR=(
   "Spreadsheets and data analysis"
   "Photo library and RAW developer"
   "Music workstation: beats, patterns and songs (early alpha)"
+  "Offline narrative editor for games and worldbuilding: story graph, dialogue, Fountain and Markdown export (community app by D-Core Labs)"
   "Mail, calendar, contacts and tasks (other authors)"
   "Procedural materials"
   "Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
@@ -265,6 +266,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    lorecraft) printf '%s' "${CRAFT_LORECRAFT_URL:-https://github.com/dcore-labs/LoreCraft.git}" ;;
     glyphcraft) printf '%s' "${CRAFT_GLYPHCRAFT_URL:-https://github.com/Mapa404/glyphcraft.git}" ;;
     drawcraft) printf '%s' "${CRAFT_DRAWCRAFT_URL:-https://github.com/Achyuth-c21/drawcraft.git}" ;;
     pubcraft) printf '%s' "${CRAFT_PUBCRAFT_URL:-https://github.com/AlienTechSoftware/pubcraft.git}" ;;
@@ -776,6 +778,70 @@ echo "==> done: $APP"
 EOF_GCPKG
 }
 
+# LoreCraft (D-Core Labs) has no macOS packaging at all (its releases are for Windows and Linux). The
+# app is a plain cargo workspace; the program is the binary "lorecraft" of the crate lorecraft-ui.
+# This script builds only that (not lorecraft-cli and lorecraft-mcp) and assembles the app bundle.
+write_lorecraft_package_script() {
+  BUILD_SCRIPT="$WORK/tools/lorecraft-package.sh"
+  mkdir -p "$WORK/tools"
+  cat > "$BUILD_SCRIPT" <<'EOF_LCPKG'
+set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=10.15
+echo "==> building LoreCraft (x86_64)"
+cargo build --release --locked --target x86_64-apple-darwin -p lorecraft-ui
+VERSION=$(awk -F'"' '/^version = /{print $2; exit}' crates/lorecraft-ui/Cargo.toml)
+OUT=target/macos-package
+APP="$OUT/LoreCraft.app"
+echo "==> assembling $APP"
+rm -rf "$APP" target/LoreCraft.iconset
+ICONS=target/LoreCraft.iconset
+mkdir -p "$ICONS" "$APP/Contents/MacOS" "$APP/Contents/Resources"
+for t in 16 32 128 256 512; do
+  sips -z "$t" "$t" assets/icons/mascot.png --out "$ICONS/icon_${t}x${t}.png" >/dev/null
+  d=$((t * 2))
+  sips -z "$d" "$d" assets/icons/mascot.png --out "$ICONS/icon_${t}x${t}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONS" -o "$APP/Contents/Resources/LoreCraft.icns"
+cp target/x86_64-apple-darwin/release/lorecraft "$APP/Contents/MacOS/LoreCraft"
+chmod +x "$APP/Contents/MacOS/LoreCraft"
+cat > "$APP/Contents/Info.plist" <<PLIST_EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>LoreCraft</string>
+    <key>CFBundleDisplayName</key><string>LoreCraft</string>
+    <key>CFBundleIdentifier</key><string>app.lorecraft.editor</string>
+    <key>CFBundleExecutable</key><string>LoreCraft</string>
+    <key>CFBundleIconFile</key><string>LoreCraft</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+    <key>CFBundleVersion</key><string>${VERSION}</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+    <key>LSMinimumSystemVersion</key><string>10.15</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>LoreCraft Project</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>CFBundleTypeExtensions</key><array><string>lorecraft</string></array>
+        </dict>
+    </array>
+    <key>NSDesktopFolderUsageDescription</key><string>To open and save your projects.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>To open and save your projects.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>To open projects and materials you downloaded.</string>
+</dict>
+</plist>
+PLIST_EOF
+echo "==> signing (ad hoc)"
+xattr -cr "$APP"
+codesign --force --deep --sign - "$APP"
+echo "==> done: $APP"
+EOF_LCPKG
+}
+
 # ---- AlbumCraft's build tools and packaging -----------------------------------------------------
 # AlbumCraft plays videos through FFmpeg libraries that its own script (packaging/ffmpeg/build.sh)
 # builds: for Apple silicon and macOS 13.4, with Homebrew tools (Homebrew does not run on Catalina).
@@ -947,7 +1013,7 @@ do_build() {
   # NoteCraft (from another maker) keeps its packaging in packaging/OSX; the others in packaging/macos.
   PKGDIR=packaging/macos
   if [ "$APP" = notecraft ]; then PKGDIR=packaging/OSX; fi
-  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ] || [ "$APP" = glyphcraft ]; then PKGDIR=""; fi
+  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ] || [ "$APP" = glyphcraft ] || [ "$APP" = lorecraft ]; then PKGDIR=""; fi
   if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
   BUILD_SCRIPT=""
   if [ -n "$PKGDIR" ]; then
@@ -974,6 +1040,7 @@ do_build() {
     case "$APP" in
       albumcraft) write_albumcraft_package_script ;;
       glyphcraft) write_glyphcraft_package_script ;;
+      lorecraft) write_lorecraft_package_script ;;
       *) write_scriptcraft_package_script ;;
     esac
   fi

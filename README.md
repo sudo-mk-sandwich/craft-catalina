@@ -6,7 +6,7 @@ affiliated with or endorsed by the original authors. The apps are made by the Ar
 their contributors and are licensed under MIT OR Apache-2.0.
 
 Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, CADCraft, Craft Anything,
-DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, MailCraft,
+DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, LoreCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
@@ -137,6 +137,7 @@ Feature requests are welcome too: just open an issue.
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |
 | [LightCraft](docs/apps/lightcraft.md)<br>([Source](https://github.com/storytold/lightcraft)) | none | ✅ basic tests; the first start hung once and worked after quitting the app and starting it again |
 | [LoopCraft](docs/apps/loopcraft.md)<br>([Source](https://github.com/storytold/loopcraft)) | `patches/loopcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11 and the build stopped at the link step); and the linker setting `patches/loopcraft.cargo-config.toml` (same as SoundCraft: system-audio capture needs macOS 14.2+) | ✅ basic tests; double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
+| [LoreCraft](docs/apps/lorecraft.md)<br>([Source](https://github.com/dcore-labs/LoreCraft)) | none to the source code; `patches/lorecraft.cargo-config.toml` (same linker setting as SoundCraft: system-audio capture needs macOS 14.2+); built from dcore-labs/LoreCraft with a package script written by `install.sh` (see note below) | prepared, **not tested yet** |
 | [MailCraft](docs/apps/mailcraft.md)<br>([Source](https://github.com/UCS-Care-Group/mailcraft)) | none (built from UCS-Care-Group/mailcraft; see note below) | ✅ starts and runs; no mail account set up, mail functions not tested |
 | [MaterialCraft](docs/apps/materialcraft.md)<br>([Source](https://github.com/storytold/materialcraft)) | none | ✅ basic tests; double-click issue (see below) |
 | [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; see note below) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
@@ -186,6 +187,8 @@ installed on your system. It then installs the Rust version the project pins, bu
 (MIT or Apache-2.0). It is packaged like NoteCraft, so the script handles it the same way (pinned Rust version, Intel disk image, the app is taken out of it), but it needs neither `jq` nor `cmake`. PubCraft does not declare the file types it opens, so macOS cannot link `.pubx` files to it by itself (in the Finder: Get Info > Open with > Pubcraft); a double-click then still shows an error, use **File > Open**.
 
 **GlyphCraft** is a font editor (glyph drawing, spacing and kerning, masters, export of OTF/TTF/WOFF) by [Mapa404](https://github.com/Mapa404/glyphcraft) (MIT), written in Rust with OpenGL (no Metal needed). Its project files (`.tipo`) are not linked to the app by macOS: in the Finder choose Get Info > Open with > GlyphCraft once; a double-click then still shows an error, use **File > Open**. The project builds its app with its own script (`crear-app.command`) for macOS 11, so `install.sh` writes a small script that does the same steps for Catalina: build for Intel, icon, `Info.plist` with the minimum version 10.15, signing. There is no release yet, so it is built from the main branch.
+
+**LoreCraft** is an offline narrative editor for games and worldbuilding (story graph, dialogue and scene editing, export to Fountain, Markdown and engine JSON) by [D-Core Labs](https://github.com/dcore-labs/LoreCraft) (MIT or Apache-2.0), written in Rust with OpenGL (no Metal needed). The project has releases for Windows and Linux only and no macOS packaging, so `install.sh` writes a small script that builds the program (`lorecraft-ui` only, not the command-line tool and the MCP server) for Intel and assembles the app: icon, `Info.plist` with the minimum version 10.15 and the file type `.lorecraft`, signing.
 
 **DrawCraft** is a hand-drawn diagram and whiteboard app (it opens Excalidraw files) by [Achyuth-c21](https://github.com/Achyuth-c21/drawcraft) (MIT), written in Rust like the Craft apps. It is packaged in the Craft way, so it needs no changes: only the minimum macOS version is lowered. macOS links `.drawcraft` files to VectorCraft by default (Finder: Get Info > Open with > DrawCraft); a double-click still shows an error.
 
