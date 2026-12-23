@@ -6,6 +6,7 @@
 mod backend;
 mod bootstrap;
 mod i18n;
+mod logview;
 mod menu;
 mod model;
 mod settings;
@@ -99,6 +100,7 @@ struct Builder {
     apps: Vec<AppEntry>,
     /// app name -> installed version (from install.sh --installed)
     installed: HashMap<String, String>,
+    log_menu: logview::LogMenu,
     /// app name -> newest stable version on GitHub, when known
     latest: HashMap<String, String>,
     latest_rx: Receiver<(String, Option<String>)>,
@@ -188,6 +190,7 @@ impl Builder {
             },
             apps: Vec::new(),
             installed: HashMap::new(),
+            log_menu: logview::LogMenu::default(),
             // The versions seen last time are shown at once; the lookup refreshes them.
             latest: updates::read_all_cache(),
             latest_rx,
@@ -978,30 +981,7 @@ impl Builder {
         egui::CollapsingHeader::new(t(l, K::ShowLog))
             .default_open(self.show_log)
             .show(ui, |ui| {
-                let row_h = ui.text_style_height(&egui::TextStyle::Monospace);
-                let area = egui::ScrollArea::vertical()
-                    .max_height((ui.available_height() - 10.0).clamp(120.0, 300.0))
-                    .auto_shrink([false, false])
-                    .stick_to_bottom(true)
-                    .show_rows(ui, row_h, b.log.len(), |ui, range| {
-                        for i in range {
-                            if let Some(line) = b.log.get(i) {
-                                ui.label(RichText::new(line).monospace().small());
-                            }
-                        }
-                    });
-                // Right click anywhere in the log: copy all of it (Cmd+C copies a selection).
-                let mut copied = false;
-                let area_response = ui.interact(area.inner_rect, ui.auto_id_with("log-area"), egui::Sense::hover());
-                area_response.container_context_menu(|ui| {
-                    if ui.button(t(l, K::CopyAllLog)).clicked() {
-                        let text: Vec<&str> = b.log.iter().map(|s| s.as_str()).collect();
-                        ui.ctx().copy_text(text.join("\n"));
-                        copied = true;
-                        ui.close();
-                    }
-                });
-                if copied {
+                if logview::show(ui, l, &b.log, &mut self.log_menu) {
                     self.copied_at = Some(Instant::now());
                 }
             });
@@ -1180,6 +1160,10 @@ impl Builder {
 }
 
 impl eframe::App for Builder {
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        self.log_menu.filter_input(raw_input);
+    }
+
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         if self.preparing {
             if let Ok(script) = self.prep_rx.try_recv() {
