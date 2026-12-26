@@ -49,10 +49,11 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(albumcraft anicraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft mailcraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft bridgecraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft mailcraft materialcraft notecraft pdfcraft photocraft projectcraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
+  "Photo and file browser like Adobe Bridge: ratings, labels, map, batch rename, open in your editor (community app by jasonsutter87)"
   "CAD and drafting"
   "Software exploration and creation (early alpha)"
   "Presentations"
@@ -72,6 +73,7 @@ DESCR=(
   "Notes: notebooks, sections and pages, OneNote import (community app by AlienTech Software)"
   "PDF tool"
   "Image editing"
+  "Project planning: tasks, Gantt chart, critical path, resources; opens Microsoft Project files (early pre-alpha, community app by UCSLabs)"
   "Desktop publishing: layouts, newsletters, mail merge, PDF; opens Publisher (.pub) files (community app by AlienTech Software)"
   "Screenwriting: Final Draft (.fdx) and Fountain files, PDF export (community app by NoJuanNobody)"
   "3D CAD (other authors)"
@@ -84,7 +86,7 @@ DESCR=(
 # Apps that have no stable release tag (v1.2.3, without a suffix) yet and are built from the main
 # branch instead. They are not
 # in TESTED and their description says so.
-PREVIEW=" glyphcraft loopcraft stencilcraft "
+PREVIEW=" glyphcraft loopcraft projectcraft stencilcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
 TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
@@ -266,9 +268,11 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    bridgecraft) printf '%s' "${CRAFT_BRIDGECRAFT_URL:-https://github.com/jasonsutter87/bridgecraft.git}" ;;
     lorecraft) printf '%s' "${CRAFT_LORECRAFT_URL:-https://github.com/dcore-labs/LoreCraft.git}" ;;
     glyphcraft) printf '%s' "${CRAFT_GLYPHCRAFT_URL:-https://github.com/Mapa404/glyphcraft.git}" ;;
     drawcraft) printf '%s' "${CRAFT_DRAWCRAFT_URL:-https://github.com/Achyuth-c21/drawcraft.git}" ;;
+    projectcraft) printf '%s' "${CRAFT_PROJECTCRAFT_URL:-https://github.com/UCSLabs/projectcraft.git}" ;;
     pubcraft) printf '%s' "${CRAFT_PUBCRAFT_URL:-https://github.com/AlienTechSoftware/pubcraft.git}" ;;
     albumcraft) printf '%s' "${CRAFT_ALBUMCRAFT_URL:-https://github.com/kbarni/AlbumCraft.git}" ;;
     scriptcraft) printf '%s' "${CRAFT_SCRIPTCRAFT_URL:-https://github.com/NoJuanNobody/scriptcraft.git}" ;;
@@ -852,6 +856,64 @@ echo "==> done: $APP"
 EOF_LCPKG
 }
 
+# BridgeCraft (jasonsutter87) has a packaging script of its own, but it needs rsvg-convert (Homebrew)
+# for the icon and writes macOS 11 into the Info.plist. This one builds the same two programs (the app
+# and bridgecraft-mcp, which an AI assistant connects to) and takes the icon from the finished PNG.
+write_bridgecraft_package_script() {
+  BUILD_SCRIPT="$WORK/tools/bridgecraft-package.sh"
+  mkdir -p "$WORK/tools"
+  cat > "$BUILD_SCRIPT" <<'EOF_BCPKG'
+set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=10.15
+echo "==> building BridgeCraft (x86_64)"
+cargo build --release --locked --target x86_64-apple-darwin -p bridgecraft -p bridgecraft-mcp
+VERSION=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
+OUT=target/macos-package
+APP="$OUT/BridgeCraft.app"
+echo "==> assembling $APP"
+rm -rf "$APP" target/BridgeCraft.iconset
+ICONS=target/BridgeCraft.iconset
+mkdir -p "$ICONS" "$APP/Contents/MacOS" "$APP/Contents/Resources"
+for t in 16 32 128 256 512; do
+  sips -z "$t" "$t" brand/logo/png/mark-1024.png --out "$ICONS/icon_${t}x${t}.png" >/dev/null
+  d=$((t * 2))
+  sips -z "$d" "$d" brand/logo/png/mark-1024.png --out "$ICONS/icon_${t}x${t}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONS" -o "$APP/Contents/Resources/BridgeCraft.icns"
+cp target/x86_64-apple-darwin/release/bridgecraft "$APP/Contents/MacOS/BridgeCraft"
+cp target/x86_64-apple-darwin/release/bridgecraft-mcp "$APP/Contents/MacOS/bridgecraft-mcp"
+chmod +x "$APP/Contents/MacOS/"*
+cp app/assets/OFL.txt LICENSE "$APP/Contents/Resources/"
+cat > "$APP/Contents/Info.plist" <<PLIST_EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>BridgeCraft</string>
+    <key>CFBundleIdentifier</key><string>io.github.jasonsutter87.bridgecraft</string>
+    <key>CFBundleExecutable</key><string>BridgeCraft</string>
+    <key>CFBundleIconFile</key><string>BridgeCraft</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+    <key>CFBundleVersion</key><string>${VERSION}</string>
+    <key>LSMinimumSystemVersion</key><string>10.15</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.photography</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSDesktopFolderUsageDescription</key><string>BridgeCraft shows the files in the folders you open.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>BridgeCraft shows the files in the folders you open.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>BridgeCraft shows the files in the folders you open.</string>
+    <key>NSRemovableVolumesUsageDescription</key><string>BridgeCraft shows the files on the drives you open.</string>
+</dict>
+</plist>
+PLIST_EOF
+echo "==> signing (ad hoc)"
+xattr -cr "$APP"
+codesign --force --sign - "$APP/Contents/MacOS/bridgecraft-mcp"
+codesign --force --sign - "$APP"
+echo "==> done: $APP"
+EOF_BCPKG
+}
+
 # ---- AlbumCraft's build tools and packaging -----------------------------------------------------
 # AlbumCraft plays videos through FFmpeg libraries that its own script (packaging/ffmpeg/build.sh)
 # builds: for Apple silicon and macOS 13.4, with Homebrew tools (Homebrew does not run on Catalina).
@@ -1023,7 +1085,7 @@ do_build() {
   # NoteCraft (from another maker) keeps its packaging in packaging/OSX; the others in packaging/macos.
   PKGDIR=packaging/macos
   if [ "$APP" = notecraft ]; then PKGDIR=packaging/OSX; fi
-  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ] || [ "$APP" = glyphcraft ] || [ "$APP" = lorecraft ]; then PKGDIR=""; fi
+  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ] || [ "$APP" = glyphcraft ] || [ "$APP" = lorecraft ] || [ "$APP" = bridgecraft ]; then PKGDIR=""; fi
   if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
   BUILD_SCRIPT=""
   if [ -n "$PKGDIR" ]; then
@@ -1051,6 +1113,7 @@ do_build() {
       albumcraft) write_albumcraft_package_script ;;
       glyphcraft) write_glyphcraft_package_script ;;
       lorecraft) write_lorecraft_package_script ;;
+      bridgecraft) write_bridgecraft_package_script ;;
       *) write_scriptcraft_package_script ;;
     esac
   fi

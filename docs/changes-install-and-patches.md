@@ -9,10 +9,22 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 | File | Used by | What it does |
 |---|---|---|
-| `patches/<app>.patch` | CADCraft, LoopCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
+| `patches/<app>.patch` | BridgeCraft, CADCraft, LoopCraft, ProjectCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
 | `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, LoopCraft, LoreCraft, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
+
+## 2026-12-26
+
+- **BridgeCraft** added (`install.sh`, `patches/bridgecraft.patch`; not tested yet): own package script (the
+  original one needs `rsvg-convert`); the patch switches the self-update off, which would install the official
+  build for macOS 11.
+
+## 2026-12-25
+
+- **ProjectCraft** added (`install.sh`, `patches/projectcraft.patch`; not tested yet): built from the main branch with
+  the app's own package script. The patch sets the file-dialog library `rfd` back from 0.18 to 0.17.2, as for CADCraft
+  and LoopCraft.
 
 ## 2026-12-22
 

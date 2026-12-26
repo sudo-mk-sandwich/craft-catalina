@@ -5,9 +5,9 @@ Unofficial community project that builds the Craft apps from
 affiliated with or endorsed by the original authors. The apps are made by the ArtCraft team and
 their contributors and are licensed under MIT OR Apache-2.0.
 
-Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, CADCraft, Craft Anything,
+Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, BridgeCraft, CADCraft, Craft Anything,
 DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, LoreCraft, MailCraft,
-MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
+MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ProjectCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
 This repository contains **no source code of the apps and no logos**, only `install.sh` (builds one
@@ -124,6 +124,7 @@ Feature requests are welcome too: just open an issue.
 |---|---|---|
 | [AlbumCraft](docs/apps/albumcraft.md)<br>([Source](https://github.com/kbarni/AlbumCraft)) | `patches/albumcraft.shim.c` and linker setting: the audio library knows the system-audio capture of macOS 14.2+ (the shim answers "not supported" for its two functions), and the libraries bind all system functions at start (a worker thread crashed on Catalina otherwise). Built without the AI features; [details](docs/apps/albumcraft.md#what-is-changed-for-catalina) | ✅ builds, basic tests (library, editor, export, videos with sound, slideshow); no AI features |
 | [AniCraft](docs/apps/anicraft.md)<br>([Source](https://github.com/storytold/anicraft)) | linker setting `patches/anicraft.cargo-config.toml` (system-audio capture needs macOS 14.2+; looked up only when used) | ✅ basic tests; the in-app menu bar is only visible in full-screen mode (may also happen upstream) |
+| [BridgeCraft](docs/apps/bridgecraft.md)<br>([Source](https://github.com/jasonsutter87/bridgecraft)) | `patches/bridgecraft.patch`: the self-update is switched off (it would install the official build for macOS 11); built with a package script written by `install.sh` ([details](docs/apps/bridgecraft.md#what-is-changed-for-catalina)) | prepared, **not tested yet** |
 | [CADCraft](docs/apps/cadcraft.md)<br>([Source](https://github.com/storytold/cadcraft)) | `patches/cadcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11 and the build stopped at the link step) | ✅ basic tests |
 | [Craft Anything](docs/apps/craft-anything.md)<br>([Source](https://github.com/storytold/craft-anything)) | `patches/craft-anything.*`: placeholder for the missing framework AVFAudio and a replacement for `CGPreflightScreenCaptureAccess` [details](docs/apps/craft-anything.md#what-is-changed-for-catalina) | builds and starts; **experimental**. Functions not tested (it needs a connected AI agent) |
 | [DeckCraft](docs/apps/deckcraft.md)<br>([Source](https://github.com/storytold/deckcraft)) | none | ✅ basic tests |
@@ -143,6 +144,7 @@ Feature requests are welcome too: just open an issue.
 | [NoteCraft](docs/apps/notecraft.md)<br>([Source](https://github.com/AlienTechSoftware/notecraft)) | none (built from AlienTechSoftware/notecraft; [details](docs/apps/notecraft.md#what-is-changed-for-catalina)) | ✅ builds, basic test OK, audio transcription with `whisper-cli` works |
 | [PdfCraft](docs/apps/pdfcraft.md)<br>([Source](https://github.com/storytold/pdfcraft)) | none | ✅ basic tests |
 | [PhotoCraft](docs/apps/photocraft.md)<br>([Source](https://github.com/storytold/photocraft)) | `patches/photocraft.shim.c` and linker setting: the screen color picker calls two system functions from macOS 11 and crashed on 10.15; the shim answers for them there | ✅ basic tests, screen color picker |
+| [ProjectCraft](docs/apps/projectcraft.md)<br>([Source](https://github.com/UCSLabs/projectcraft)) | `patches/projectcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11); built from the main branch, no release yet ([details](docs/apps/projectcraft.md#what-is-changed-for-catalina)) | prepared, **not tested yet** |
 | [PubCraft](docs/apps/pubcraft.md)<br>([Source](https://github.com/AlienTechSoftware/pubcraft)) | none (built from AlienTechSoftware/pubcraft; [details](docs/apps/pubcraft.md#what-is-changed-for-catalina)) | ✅ builds, basic tests (save, PDF export, File > Open); double-click issue (see below) |
 | [ScriptCraft](docs/apps/scriptcraft.md)<br>([Source](https://github.com/NoJuanNobody/scriptcraft)) | none (built from NoJuanNobody/scriptcraft; [details](docs/apps/scriptcraft.md#what-is-changed-for-catalina)) | ✅ builds, basic tests (save, and open with **File > Open**); double-click issue (see below) |
 | [SolidCraft](docs/apps/solidcraft.md)<br>([Source](https://github.com/tangency-labs/solidcraft)) | none (built from tangency-labs/solidcraft; [details](docs/apps/solidcraft.md#what-is-changed-for-catalina)) | ✅ basic tests; please build it on your own Mac and do not pass the build on ([why](docs/apps/solidcraft.md#please-do-not-pass-the-build-on)) |
