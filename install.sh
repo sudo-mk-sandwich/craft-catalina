@@ -86,10 +86,10 @@ DESCR=(
 # Apps that have no stable release tag (v1.2.3, without a suffix) yet and are built from the main
 # branch instead. They are not
 # in TESTED and their description says so.
-PREVIEW=" glyphcraft loopcraft projectcraft stencilcraft "
+PREVIEW=" glyphcraft loopcraft projectcraft "
 
 # Apps with basic tests on Catalina (start, open and save). Shown in the menu.
-TESTED=" albumcraft anicraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft materialcraft notecraft pdfcraft photocraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
+TESTED=" albumcraft anicraft bridgecraft cadcraft deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft materialcraft notecraft pdfcraft photocraft projectcraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft "
 
 MACHINE=0
 emit() { printf '@@%s\n' "$*"; }

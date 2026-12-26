@@ -22,11 +22,11 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## Tested
 
-Not tested yet. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+Builds and runs, basic tests. Resizing the window is very slow. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
 ## Double-clicking files in Finder
 
-The app declares no file types yet, so a project file is not opened by a double-click. Open it from inside the app.
+The app declares no file types yet, so macOS does not link `.projectcraft` files to it. Opening one with ProjectCraft by hand shows "The document ... could not be opened. ProjectCraft cannot open files of this type." Open the file from inside the app.
 
 ## Other Craft apps on Catalina
 

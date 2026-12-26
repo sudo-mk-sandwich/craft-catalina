@@ -23,7 +23,7 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## Tested
 
-Not tested yet. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+Builds and runs, basic tests; the self-update is off ("This copy of BridgeCraft wasn't built to update itself"). Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
 ## Other Craft apps on Catalina
 

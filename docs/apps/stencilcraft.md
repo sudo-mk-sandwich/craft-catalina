@@ -24,10 +24,6 @@ macOS 10.15 does not have the framework UniformTypeIdentifiers and the class `UT
 
 Basic tests. The shortcuts Cmd+N, Cmd+O, Cmd+S and Cmd+Shift+S do nothing, while the menu entries work; this is a StencilCraft bug, not related to Catalina. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
-## Built from the main branch
-
-There is no stable release of this app yet, so it is built from the current state of the main branch, which can be unfinished.
-
 ## Known issue: double-clicking files in Finder
 
 The app starts, but shows "The document ... could not be opened ... cannot open files in the ... format". Opening the same file with **File > Open** inside the app works. This is probably a bug of the app itself (the apps are still in alpha), not of the Catalina build; it has not been compared with a newer macOS.

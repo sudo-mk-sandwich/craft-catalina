@@ -14,6 +14,11 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
 
+## 2026-12-26 (later)
+
+- **BridgeCraft** and **ProjectCraft** are marked as tested in `install.sh`.
+- **StencilCraft** has a stable release now (v0.1.1) and is removed from the PREVIEW list.
+
 ## 2026-12-26
 
 - **BridgeCraft** added (`install.sh`, `patches/bridgecraft.patch`; not tested yet): own package script (the
