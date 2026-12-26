@@ -43,7 +43,7 @@ is copied there. An app that is already installed is always updated where it is.
 
 At every start Craftalina downloads the newest `install.sh` and patches from this repository
 (internet needed; without it the copy from the last start is used), so you do not need a new
-Craftalina when a patch changes. English and German.
+Craftalina when a patch changes. English, German and Spanish.
 
 ### Option 2: Terminal (manual)
 

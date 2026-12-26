@@ -18,6 +18,7 @@ pub fn install(ctx: &egui::Context, lang: Lang) -> Option<Receiver<()>> {
         match lang {
             Lang::En => "Quit Craftalina",
             Lang::De => "Craftalina beenden",
+            Lang::Es => "Salir de Craftalina",
         },
         true,
         Some(Accelerator::new(Some(Modifiers::SUPER), Code::KeyQ)),
@@ -36,6 +37,7 @@ pub fn install(ctx: &egui::Context, lang: Lang) -> Option<Receiver<()>> {
         match lang {
             Lang::En => "Window",
             Lang::De => "Fenster",
+            Lang::Es => "Ventana",
         },
         true,
     );

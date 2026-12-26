@@ -24,6 +24,8 @@ pub fn repo_slug(app: &str) -> String {
         "drawcraft" => "Achyuth-c21/drawcraft".to_string(),
         "glyphcraft" => "Mapa404/glyphcraft".to_string(),
         "lorecraft" => "dcore-labs/LoreCraft".to_string(),
+        "projectcraft" => "UCSLabs/projectcraft".to_string(),
+        "bridgecraft" => "jasonsutter87/bridgecraft".to_string(),
         other => format!("storytold/{other}"),
     }
 }
@@ -206,6 +208,20 @@ pub fn start_workers(answers: std::sync::mpsc::Sender<(String, Option<String>)>,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn repo_slugs_match_install_sh() {
+        let script = include_str!("../../install.sh");
+        let list = script.split("\nAPPS=(").nth(1).and_then(|r| r.split(')').next()).expect("APPS");
+        for app in list.split_whitespace() {
+            let var = format!("CRAFT_{}_URL:-https://github.com/", app.replace('-', "").to_uppercase());
+            let expected = match script.split(&var).nth(1) {
+                Some(rest) => rest.split(['}', '"']).next().unwrap_or("").trim_end_matches(".git").to_string(),
+                None => format!("storytold/{app}"),
+            };
+            assert_eq!(repo_slug(app), expected, "{app}");
+        }
+    }
 
     #[test]
     fn cache_lines() {

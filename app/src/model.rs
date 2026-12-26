@@ -269,7 +269,7 @@ pub fn format_took(d: Duration) -> String {
     }
 }
 
-/// Sizes in KB (as `du -sk` reports them) as "812 MB" / "3.4 GB"; `comma` for German.
+/// Sizes in KB (as `du -sk` reports them) as "812 MB" / "3.4 GB"; `comma` for German and Spanish.
 pub fn format_size(kb: u64, comma: bool) -> String {
     let out = if kb >= 1_048_576 {
         format!("{:.1} GB", kb as f64 / 1_048_576.0)

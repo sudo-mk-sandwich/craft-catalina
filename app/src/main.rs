@@ -1038,7 +1038,7 @@ impl Builder {
 
     fn ui_done(&mut self, ui: &mut egui::Ui) {
         let l = self.lang;
-        let comma = l == Lang::De;
+        let comma = l != Lang::En;
         let mut copy = false;
         let mut delete = false;
         let default_target = self.install_dir().unwrap_or_else(|| "/Applications".to_string());
@@ -1298,6 +1298,7 @@ impl eframe::App for Builder {
             ui.horizontal(|ui| {
                 ui.label(head(ui, t(l, K::Title)));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    ui.selectable_value(&mut self.lang, Lang::Es, "ES");
                     ui.selectable_value(&mut self.lang, Lang::De, "DE");
                     ui.selectable_value(&mut self.lang, Lang::En, "EN");
                 });
