@@ -16,6 +16,8 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 ## 2026-12-27
 
+- Faster: finding installed apps no longer starts several programs for every name it compares. With many apps in the
+  Applications folder, copying a finished app and the check for installed apps could take half a minute.
 - **EffectCraft**: new source patch `patches/effectcraft.patch`. EffectCraft 0.27.0 uses the file-dialog library `rfd` 0.18
   on macOS, which needs the framework UniformTypeIdentifiers (`framework not found`); the patch uses 0.17.2.
 - **DeckCraft**, **EffectCraft** and **FigCraft**: new linker settings (`patches/<app>.cargo-config.toml`, the same

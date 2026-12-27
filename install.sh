@@ -469,25 +469,28 @@ action_info() { # action_info <app>
 # app.glyphcraft.editor or com.scriptcraft.app. A bundle whose identifier names no app is matched by
 # its file name, written in lower case without spaces or hyphens (WordCraft.app = wordcraft,
 # "Craft Anything.app" = craft-anything).
-norm_name() { printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -d ' _-'; }
-
+# This runs for every part of the identifier of every app in the Applications folder, so it must not
+# start any other program (no $(...), no tr): with one per comparison it took half a minute.
 suite_app() { # suite_app <text>   prints the app of that name, or fails
-  local key a
-  key="$(norm_name "$1")"
+  local key="${1//[ _-]/}" a found=""
+  shopt -s nocasematch
   for a in "${APPS[@]}"; do
-    if [ "$key" = "$(norm_name "$a")" ]; then printf '%s' "$a"; return 0; fi
+    if [[ "$key" == ${a//-/} ]]; then found="$a"; break; fi
   done
-  return 1
+  shopt -u nocasematch
+  [ -n "$found" ] || return 1
+  printf '%s' "$found"
 }
 
 app_of_bundle() { # app_of_bundle <bundle>   prints the app name, or nothing
-  local d="$1" id
+  local d="$1" id name
   id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$d/Contents/Info.plist" 2>/dev/null || true)"
   while [ -n "$id" ]; do
     if suite_app "${id##*.}"; then return 0; fi
     case "$id" in *.*) id="${id%.*}" ;; *) id="" ;; esac
   done
-  suite_app "$(basename "$d" .app)" || true
+  name="${d##*/}"
+  suite_app "${name%.app}" || true
 }
 
 # The places where installed apps are looked for.
