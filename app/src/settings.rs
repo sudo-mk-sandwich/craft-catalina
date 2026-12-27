@@ -29,6 +29,16 @@ impl Priority {
     }
 }
 
+/// Light or dark window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum Theme {
+    /// As the system is set.
+    #[default]
+    Auto,
+    Light,
+    Dark,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub location: Location,
@@ -46,12 +56,13 @@ pub struct Settings {
     /// Display filters of the app list, kept between starts.
     pub filter_installed: bool,
     pub filter_updates: bool,
+    pub theme: Theme,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         // Always start with Applications, wherever Craftalina itself was unpacked.
-        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, last_builds: BTreeMap::new(), priority: Priority::Standard, reqs_ok: false, filter_installed: false, filter_updates: false }
+        Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, last_builds: BTreeMap::new(), priority: Priority::Standard, reqs_ok: false, filter_installed: false, filter_updates: false, theme: Theme::Auto }
     }
 }
 
@@ -73,6 +84,13 @@ impl Settings {
                 "reqs_ok" => s.reqs_ok = v.trim() == "1",
                 "filter_installed" => s.filter_installed = v.trim() == "1",
                 "filter_updates" => s.filter_updates = v.trim() == "1",
+                "theme" => {
+                    s.theme = match v.trim() {
+                        "light" => Theme::Light,
+                        "dark" => Theme::Dark,
+                        _ => Theme::Auto,
+                    }
+                }
                 "skip_cli" => s.skip_cli = v.trim() != "0",
                 "priority" => {
                     s.priority = if v.trim() == "background" { Priority::Background } else { Priority::Standard }
@@ -107,6 +125,12 @@ impl Settings {
         out.push_str(&format!("priority={}\n", self.priority.env_value()));
         out.push_str(&format!("reqs_ok={}\n", u8::from(self.reqs_ok)));
         out.push_str(&format!("filter_installed={}\nfilter_updates={}\n", u8::from(self.filter_installed), u8::from(self.filter_updates)));
+        let theme = match self.theme {
+            Theme::Auto => "auto",
+            Theme::Light => "light",
+            Theme::Dark => "dark",
+        };
+        out.push_str(&format!("theme={theme}\n"));
         for (app, secs) in &self.last_builds {
             out.push_str(&format!("last.{app}={secs}\n"));
         }
@@ -245,7 +269,7 @@ mod tests {
     fn roundtrip() {
         for s in [
             Settings { location: Location::Applications, custom: String::new(), dmg: false, skip_cli: true, ..Settings::default() },
-            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false, priority: Priority::Standard, reqs_ok: true, filter_installed: true, filter_updates: true, last_builds: BTreeMap::from([("deckcraft".to_string(), 998)]) },
+            Settings { location: Location::NextToApp, custom: "/x/y".into(), dmg: true, skip_cli: false, priority: Priority::Standard, reqs_ok: true, filter_installed: true, filter_updates: true, theme: Theme::Dark, last_builds: BTreeMap::from([("deckcraft".to_string(), 998)]) },
             Settings { location: Location::Custom, custom: "/Users/a b/ArtCraft".into(), dmg: false, skip_cli: false, ..Settings::default() },
         ] {
             assert_eq!(Settings::parse(&s.serialize()), s);

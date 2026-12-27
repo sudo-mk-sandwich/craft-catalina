@@ -12,11 +12,13 @@ mod model;
 mod settings;
 mod spinner;
 mod steps;
+mod themeicon;
 mod updates;
 
 use backend::{parse_marker, Event, PidHandle, TaskKind};
 use model::{format_duration, format_size, format_took, Busy, BuildState, ResultState, Status};
 use eframe::egui::{self, Align, Color32, Layout, RichText, Shape, Stroke};
+use settings::Theme;
 use i18n::{app_description, installed_status, t, Lang, K};
 use std::collections::HashMap;
 
@@ -139,7 +141,7 @@ struct Builder {
 impl Builder {
     fn new(ctx: &egui::Context) -> Self {
         // Everything one point larger than egui's default.
-        ctx.global_style_mut(|style| {
+        ctx.all_styles_mut(|style| {
             for font in style.text_styles.values_mut() {
                 font.size += 1.0;
             }
@@ -151,6 +153,7 @@ impl Builder {
         let (folder_tx, folder_rx) = channel();
         let settings_loaded = settings::load();
         let reqs_ok_before = settings_loaded.reqs_ok;
+        ctx.set_theme(theme_preference(settings_loaded.theme));
         {
             // Getting the newest install.sh can take a moment (download), so it runs on a thread.
             let ctx = ctx.clone();
@@ -613,6 +616,14 @@ impl Builder {
 
     fn requirements_ok(&self) -> bool {
         self.prereqs.tools.is_ok() && self.prereqs.rust.is_ok() && self.prereqs.target.is_ok()
+    }
+}
+
+fn theme_preference(theme: Theme) -> egui::ThemePreference {
+    match theme {
+        Theme::Auto => egui::ThemePreference::System,
+        Theme::Light => egui::ThemePreference::Light,
+        Theme::Dark => egui::ThemePreference::Dark,
     }
 }
 
@@ -1303,6 +1314,21 @@ impl eframe::App for Builder {
                     ui.selectable_value(&mut self.lang, Lang::Es, "ES");
                     ui.selectable_value(&mut self.lang, Lang::De, "DE");
                     ui.selectable_value(&mut self.lang, Lang::En, "EN");
+                    ui.separator();
+                    // Laid out from the right: light, automatic, dark from the left.
+                    let before = self.settings.theme;
+                    let current = &mut self.settings.theme;
+                    if themeicon::button(ui, *current == Theme::Dark, themeicon::Symbol::Moon).on_hover_text(t(l, K::ThemeDark)).clicked() {
+                        *current = Theme::Dark;
+                    }
+                    ui.selectable_value(current, Theme::Auto, "Auto").on_hover_text(t(l, K::ThemeAuto));
+                    if themeicon::button(ui, *current == Theme::Light, themeicon::Symbol::Sun).on_hover_text(t(l, K::ThemeLight)).clicked() {
+                        *current = Theme::Light;
+                    }
+                    if self.settings.theme != before {
+                        ui.ctx().set_theme(theme_preference(self.settings.theme));
+                        settings::save(&self.settings);
+                    }
                 });
             });
             ui.label(RichText::new(t(l, K::Subtitle)).weak());
