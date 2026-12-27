@@ -10,6 +10,7 @@ mod logview;
 mod menu;
 mod model;
 mod settings;
+mod spinner;
 mod steps;
 mod updates;
 
@@ -635,7 +636,7 @@ fn head(ui: &egui::Ui, text: impl Into<String>) -> RichText {
 
 fn icon(ui: &mut egui::Ui, kind: Icon) {
     if let Icon::Busy = kind {
-        ui.add(egui::Spinner::new().size(18.0));
+        spinner::show(ui, 18.0, true);
         return;
     }
     let (rect, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), egui::Sense::hover());
@@ -737,7 +738,7 @@ impl Builder {
             // Folded: a spinner while checking, then a green tick (or the problem) behind the title.
             if !self.reqs_open {
                 if self.checking || self.tools_wait || self.rust_busy {
-                    ui.add(egui::Spinner::new().size(18.0));
+                    spinner::show(ui, 18.0, true);
                 } else if all_ok {
                     icon(ui, Icon::Ok);
                 } else {
@@ -752,7 +753,7 @@ impl Builder {
                     self.start_check();
                 }
                 if self.checking && self.reqs_open {
-                    ui.add(egui::Spinner::new().size(14.0));
+                    spinner::show(ui, 14.0, true);
                 }
             });
         });
@@ -937,7 +938,7 @@ impl Builder {
         for (i, step) in b.steps.iter().enumerate() {
             ui.horizontal(|ui| {
                 if i == last && running {
-                    icon(ui, Icon::Busy);
+                    spinner::show(ui, 18.0, !b.paused);
                 } else {
                     icon(ui, Icon::Ok);
                 }
@@ -1310,7 +1311,7 @@ impl eframe::App for Builder {
             if self.preparing {
                 ui.separator();
                 ui.horizontal(|ui| {
-                    ui.spinner();
+                    spinner::show(ui, 18.0, true);
                     ui.label(t(l, K::Preparing));
                 });
                 return;
