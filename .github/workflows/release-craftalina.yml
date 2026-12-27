@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version, digits and dots only (for example 0.1.0)"
-        required: true
-        default: "0.1.0"
+        description: "Version (empty = the newest file in app/packaging/changes)"
+        required: false
+        default: ""
       publish:
         description: "Publish on the Releases page (false = only build and attach to this run)"
         type: boolean
@@ -35,13 +35,19 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: "10.15"
       VERSION: ${{ inputs.version }}
     steps:
-      - name: Check the version
+      - uses: actions/checkout@v4
+
+      # An empty input means: the highest version that has a file app/packaging/changes/<version>.md.
+      - name: Choose and check the version
         run: |
+          if [ -z "$VERSION" ]; then
+            VERSION="$(ls app/packaging/changes | sed -n 's/^\([0-9][0-9.]*\)\.md$/\1/p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)"
+          fi
           case "$VERSION" in
             ''|*[!0-9.]*|.*|*.) echo "Bad version: '$VERSION' (digits and dots only)"; exit 1 ;;
           esac
-
-      - uses: actions/checkout@v4
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "### Craftalina $VERSION" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Rust toolchain for Intel
         run: |
@@ -106,7 +112,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: craftalina-${{ inputs.version }}
+          name: craftalina-${{ env.VERSION }}
           path: |
             dist/Craftalina-*.zip
             dist/Craftalina-*.zip.sha256
