@@ -18,7 +18,7 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-No change. The app is built unchanged from the official source code.
+`patches/effectcraft.cargo-config.toml` adds a linker setting. Newer versions of EffectCraft use an audio library (cpal 0.18) that refers to CoreAudio functions for capturing system audio, which exist only from macOS 14.2. Without the setting the build stops with `Undefined symbols`. The source code is not changed.
 
 ## Tested
 
