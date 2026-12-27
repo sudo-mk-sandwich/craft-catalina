@@ -10,6 +10,7 @@ mod logview;
 mod menu;
 mod model;
 mod settings;
+mod steps;
 mod updates;
 
 use backend::{parse_marker, Event, PidHandle, TaskKind};
@@ -818,7 +819,7 @@ impl Builder {
         }
         if self.rust_busy && !self.last_line.is_empty() {
             ui.label(
-                RichText::new(format!("{}: {}", t(l, K::LastLine), self.last_line))
+                RichText::new(format!("{}: {}", t(l, K::LastLine), steps::translate_line(l, &self.last_line)))
                     .weak()
                     .small(),
             );
@@ -940,7 +941,7 @@ impl Builder {
                 } else {
                     icon(ui, Icon::Ok);
                 }
-                ui.label(step);
+                ui.label(steps::translate(l, step));
             });
         }
         if running {
@@ -964,7 +965,7 @@ impl Builder {
             ui.add_space(4.0);
         }
         if running {
-            let line: String = b.last_log_line().chars().take(110).collect();
+            let line: String = steps::translate_line(l, b.last_log_line()).chars().take(110).collect();
             if !line.is_empty() {
                 ui.add_space(4.0);
                 ui.label(RichText::new(line).weak().monospace());
@@ -997,7 +998,7 @@ impl Builder {
         });
         ui.add_space(4.0);
         if let Some(e) = &b.error {
-            ui.label(format!("{}: {}", t(l, K::ErrorPrefix), e));
+            ui.label(format!("{}: {}", t(l, K::ErrorPrefix), steps::translate(l, e)));
         }
         let hint = match b.kind.as_deref() {
             Some("undefined-symbols") => K::HintUndefined,
@@ -1107,7 +1108,7 @@ impl Builder {
             }
         }
         if let Some(e) = &r.error {
-            ui.colored_label(RED, e);
+            ui.colored_label(RED, steps::translate(l, e));
         }
 
         // ---- clean up ----
