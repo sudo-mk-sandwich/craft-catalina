@@ -18,7 +18,9 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-`patches/effectcraft.cargo-config.toml` adds a linker setting. Newer versions of EffectCraft use an audio library (cpal 0.18) that refers to CoreAudio functions for capturing system audio, which exist only from macOS 14.2. Without the setting the build stops with `Undefined symbols`. The source code is not changed.
+`patches/effectcraft.cargo-config.toml` adds a linker setting. Newer versions of EffectCraft use an audio library (cpal 0.18) that refers to CoreAudio functions for capturing system audio, which exist only from macOS 14.2. Without the setting the build stops with `Undefined symbols`.
+
+`patches/effectcraft.patch` sets the file-dialog library `rfd`, which upstream uses in version 0.18 on macOS, back to 0.17.2 (`Cargo.lock`, `apps/effectcraft/Cargo.toml` and one line in `file_dialogs.rs`). Version 0.18 needs the framework UniformTypeIdentifiers, which macOS 10.15 does not have.
 
 ## Tested
 

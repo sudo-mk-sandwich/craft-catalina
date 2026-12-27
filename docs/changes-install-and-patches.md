@@ -9,13 +9,15 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 | File | Used by | What it does |
 |---|---|---|
-| `patches/<app>.patch` | BridgeCraft, CADCraft, LoopCraft, ProjectCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
+| `patches/<app>.patch` | BridgeCraft, CADCraft, EffectCraft, LoopCraft, ProjectCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
 | `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, DeckCraft, EffectCraft, FigCraft, LoopCraft, LoreCraft, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
 
 ## 2026-12-27
 
+- **EffectCraft**: new source patch `patches/effectcraft.patch`. EffectCraft 0.27.0 uses the file-dialog library `rfd` 0.18
+  on macOS, which needs the framework UniformTypeIdentifiers (`framework not found`); the patch uses 0.17.2.
 - **DeckCraft**, **EffectCraft** and **FigCraft**: new linker settings (`patches/<app>.cargo-config.toml`, the same
   as for SoundCraft). Their newest versions use the audio library cpal 0.18, which refers to system-audio capture
   functions from macOS 14.2; DeckCraft 0.21.0 stopped with `Undefined symbols`
