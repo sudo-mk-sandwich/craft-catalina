@@ -8,7 +8,7 @@ their contributors and are licensed under MIT OR Apache-2.0.
 **App wishes:** which apps should Craftalina support next? Tell me in the
 [App wishes discussion](https://github.com/sudo-mk-sandwich/craft-catalina/discussions/8).
 
-Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, BridgeCraft, CADCraft, Craft Anything,
+Apps covered, with their [status](#status) on Catalina (see the table below): AlbumCraft, AniCraft, BridgeCraft, CADCraft, Craft Anything,
 DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, LoreCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ProjectCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
