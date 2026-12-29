@@ -121,7 +121,8 @@ Newer versions are built the same way, but only the first tested version is know
 **not** tested, and a function from a newer macOS can still crash an app when it is used. Please
 report test results as an issue.
 
-Feature requests are welcome too: just open an issue.
+Feature requests are welcome too: just [open an issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues) or
+[start a discussion](https://github.com/sudo-mk-sandwich/craft-catalina/discussions).
 
 | App | Patch | Tested on Catalina |
 |---|---|---|
