@@ -5,6 +5,9 @@ Unofficial community project that builds the Craft apps from
 affiliated with or endorsed by the original authors. The apps are made by the ArtCraft team and
 their contributors and are licensed under MIT OR Apache-2.0.
 
+**App wishes:** which apps should Craftalina support next? Tell me in the
+[Discussions](https://github.com/sudo-mk-sandwich/craft-catalina/discussions).
+
 Apps covered, with their status on Catalina (see the table below): AlbumCraft, AniCraft, BridgeCraft, CADCraft, Craft Anything,
 DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, LoreCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ProjectCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
