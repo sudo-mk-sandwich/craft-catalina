@@ -19,6 +19,8 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 - New app: **FireCraft** ([aliasfoxkde/FireCraft](https://github.com/aliasfoxkde/FireCraft)). No source patch;
   `install.sh` writes a package script that builds the editor in `app/` and assembles the app. Not tested on
   Catalina yet.
+- **FireCraft**: shortcuts, menus and hints use the Command key instead of Ctrl (done by the package script
+  while building).
 
 ## 2026-12-27
 

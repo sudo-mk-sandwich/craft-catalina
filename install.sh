@@ -877,6 +877,11 @@ if [ -f rust-toolchain.toml ]; then
   rustup toolchain install
   rustup target add x86_64-apple-darwin
 fi
+# FireCraft is written for the Ctrl key. Use the Command key and name it in menus and hints. (install.sh
+# resets the source tree before every build, so this always starts from the original files.)
+echo "==> switching the shortcuts from Ctrl to Command"
+find app/src -name '*.rs' -exec perl -pi -e 's/\bmodifiers\.ctrl\b/modifiers.command/g; s/\bModifiers::CTRL\b/Modifiers::COMMAND/g; s/\bCtrl([+-])/Cmd$1/g' {} +
+grep -q 'modifiers\.command' app/src/layout/shortcuts.rs || echo "warning: the shortcuts stay on Ctrl; upstream changed the code"
 echo "==> building FireCraft (x86_64)"
 cargo build --release --locked --manifest-path app/Cargo.toml --target x86_64-apple-darwin --bins
 VERSION=$(awk -F'"' '/^version = /{print $2; exit}' app/Cargo.toml)

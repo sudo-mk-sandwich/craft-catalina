@@ -18,12 +18,13 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-- The source code is not changed.
+- FireCraft is written for the Ctrl key. While building, `install.sh` switches the shortcuts, menus and hints to the **Command** key (Redo is Cmd+Shift+Z or Cmd+Y). Menus stay inside the window, as upstream designed them.
 - `install.sh` writes its own package script. It builds the editor from the `app/` folder (the one upstream releases for Windows and Linux) and `firecraft-cli` for Intel, takes the icon from the project's picture and sets the minimum macOS version to 10.15.
 
 ## Good to know
 
 - To get a new version, build it again with Craftalina. The update button inside FireCraft looks for a macOS download that does not exist and then only opens the download page.
+- As usual on a Mac, Cmd+H hides the app (so it does not switch View > Edges). Save before you quit with Cmd+Q, FireCraft may not ask.
 - Open files from inside FireCraft. The app does not register any file types, so double-clicking a file in Finder does not open it.
 
 ## Tested
