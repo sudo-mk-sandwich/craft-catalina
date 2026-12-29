@@ -25,6 +25,7 @@ pub fn repo_slug(app: &str) -> String {
         "glyphcraft" => "Mapa404/glyphcraft".to_string(),
         "lorecraft" => "dcore-labs/LoreCraft".to_string(),
         "projectcraft" => "UCSLabs/projectcraft".to_string(),
+        "firecraft" => "aliasfoxkde/FireCraft".to_string(),
         "bridgecraft" => "jasonsutter87/bridgecraft".to_string(),
         other => format!("storytold/{other}"),
     }

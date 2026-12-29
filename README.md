@@ -9,7 +9,7 @@ their contributors and are licensed under MIT OR Apache-2.0.
 [App wishes discussion](https://github.com/sudo-mk-sandwich/craft-catalina/discussions/8).
 
 Apps covered, with their [status](#status) on Catalina (see the table below): AlbumCraft, AniCraft, BridgeCraft, CADCraft, Craft Anything,
-DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, LoreCraft, MailCraft,
+DeckCraft, DesignCraft, DrawCraft, EffectCraft, FigCraft, FilmCraft, FireCraft, FontCraft, GlyphCraft, GridCraft, LightCraft, LoopCraft, LoreCraft, MailCraft,
 MaterialCraft, NoteCraft, PdfCraft, PhotoCraft, ProjectCraft, PubCraft, ScriptCraft, SolidCraft, SoundCraft, StencilCraft, TextureCraft,
 VectorCraft and WordCraft.
 
@@ -137,6 +137,7 @@ Feature requests are welcome too: just [open an issue](https://github.com/sudo-m
 | [EffectCraft](docs/apps/effectcraft.md)<br>([Source](https://github.com/storytold/effectcraft)) | `patches/effectcraft.patch`: the file-dialog library `rfd` is set back from 0.18 to 0.17.2 (0.18 needs the framework UniformTypeIdentifiers from macOS 11); and the linker setting `patches/effectcraft.cargo-config.toml` (same as SoundCraft: the audio library refers to system-audio capture from macOS 14.2+) | ✅ basic tests |
 | [FigCraft](docs/apps/figcraft.md)<br>([Source](https://github.com/storytold/figcraft)) | linker setting `patches/figcraft.cargo-config.toml` (same as SoundCraft: the audio library refers to system-audio capture from macOS 14.2+) | ✅ basic tests |
 | [FilmCraft](docs/apps/filmcraft.md)<br>([Source](https://github.com/storytold/filmcraft)) | none | ✅ basic tests |
+| [FireCraft](docs/apps/firecraft.md)<br>([Source](https://github.com/aliasfoxkde/FireCraft)) | none (built from aliasfoxkde/FireCraft with a package script written by `install.sh`; [details](docs/apps/firecraft.md#what-is-changed-for-catalina)) | 🚧 not tested yet |
 | [FontCraft](docs/apps/fontcraft.md)<br>([Source](https://github.com/storytold/fontcraft)) | none | ✅ builds, basic tests (download and activation of fonts) |
 | [GlyphCraft](docs/apps/glyphcraft.md)<br>([Source](https://github.com/Mapa404/glyphcraft)) | none (built from Mapa404/glyphcraft; [details](docs/apps/glyphcraft.md#what-is-changed-for-catalina)) | ✅ builds, basic tests (save, font export, File > Open); double-click issue (see below). There is no release yet, so it is built from the current state of the main branch, which can be unfinished |
 | [GridCraft](docs/apps/gridcraft.md)<br>([Source](https://github.com/storytold/gridcraft)) | none | ✅ basic tests |

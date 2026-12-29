@@ -49,7 +49,7 @@ WORK="${CRAFT_BUILD_DIR:-$HOME/craft-build}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
 
-APPS=(albumcraft anicraft bridgecraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft mailcraft materialcraft notecraft pdfcraft photocraft projectcraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
+APPS=(albumcraft anicraft bridgecraft cadcraft craft-anything deckcraft designcraft drawcraft effectcraft figcraft filmcraft firecraft fontcraft glyphcraft gridcraft lightcraft loopcraft lorecraft mailcraft materialcraft notecraft pdfcraft photocraft projectcraft pubcraft scriptcraft solidcraft soundcraft stencilcraft texturecraft vectorcraft wordcraft)
 DESCR=(
   "Photo and video organizer with a non-destructive editor (community app by kbarni; without the AI features)"
   "2D vector animation"
@@ -62,6 +62,7 @@ DESCR=(
   "Motion graphics and VFX"
   "Interface design and prototyping"
   "Video editing"
+  "Raster and vector editor in the style of Adobe Fireworks, for .fw.png files (community app by aliasfoxkde)"
   "Font manager: organize, compare and activate fonts, install Google Fonts and Noto"
   "Font editor: draw glyphs, spacing and kerning, export fonts (community app by Mapa404)"
   "Spreadsheets and data analysis"
@@ -268,6 +269,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
   case "$1" in
     mailcraft) printf '%s' "${CRAFT_MAILCRAFT_URL:-https://github.com/UCS-Care-Group/mailcraft.git}" ;;
     notecraft) printf '%s' "${CRAFT_NOTECRAFT_URL:-https://github.com/AlienTechSoftware/notecraft.git}" ;;
+    firecraft) printf '%s' "${CRAFT_FIRECRAFT_URL:-https://github.com/aliasfoxkde/FireCraft.git}" ;;
     bridgecraft) printf '%s' "${CRAFT_BRIDGECRAFT_URL:-https://github.com/jasonsutter87/bridgecraft.git}" ;;
     lorecraft) printf '%s' "${CRAFT_LORECRAFT_URL:-https://github.com/dcore-labs/LoreCraft.git}" ;;
     glyphcraft) printf '%s' "${CRAFT_GLYPHCRAFT_URL:-https://github.com/Mapa404/glyphcraft.git}" ;;
@@ -859,6 +861,73 @@ echo "==> done: $APP"
 EOF_LCPKG
 }
 
+# FireCraft (aliasfoxkde) has two editor programs in its repository; the one upstream releases is the
+# stand-alone tree in app/. Upstream's macOS recipe builds the other one and sets no icon, so this
+# builds app/ for Intel and assembles the .app itself.
+write_firecraft_package_script() {
+  BUILD_SCRIPT="$WORK/tools/firecraft-package.sh"
+  mkdir -p "$WORK/tools"
+  cat > "$BUILD_SCRIPT" <<'EOF_FRPKG'
+set -euo pipefail
+export MACOSX_DEPLOYMENT_TARGET=10.15
+export CARGO_TARGET_DIR="$PWD/target"
+# FireCraft pins its Rust version (rust-toolchain.toml); make sure that version is installed.
+if [ -f rust-toolchain.toml ]; then
+  echo "==> installing the Rust version that FireCraft pins (rust-toolchain.toml)"
+  rustup toolchain install
+  rustup target add x86_64-apple-darwin
+fi
+echo "==> building FireCraft (x86_64)"
+cargo build --release --locked --manifest-path app/Cargo.toml --target x86_64-apple-darwin --bins
+VERSION=$(awk -F'"' '/^version = /{print $2; exit}' app/Cargo.toml)
+OUT=target/macos-package
+APP="$OUT/FireCraft.app"
+echo "==> assembling $APP"
+rm -rf "$APP" target/FireCraft.iconset
+ICONS=target/FireCraft.iconset
+mkdir -p "$ICONS" "$APP/Contents/MacOS" "$APP/Contents/Resources/licenses"
+for t in 16 32 128 256 512; do
+  sips -z "$t" "$t" app/assets/logo.png --out "$ICONS/icon_${t}x${t}.png" >/dev/null
+  d=$((t * 2))
+  sips -z "$d" "$d" app/assets/logo.png --out "$ICONS/icon_${t}x${t}@2x.png" >/dev/null
+done
+iconutil -c icns "$ICONS" -o "$APP/Contents/Resources/FireCraft.icns"
+cp target/x86_64-apple-darwin/release/firecraft "$APP/Contents/MacOS/firecraft"
+cp target/x86_64-apple-darwin/release/firecraft-cli "$APP/Contents/MacOS/firecraft-cli"
+chmod +x "$APP/Contents/MacOS/"*
+# NOTICE has to travel with the app (Apache-2.0).
+cp LICENSE NOTICE "$APP/Contents/Resources/licenses/"
+cat > "$APP/Contents/Info.plist" <<PLIST_EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>FireCraft</string>
+    <key>CFBundleDisplayName</key><string>FireCraft</string>
+    <key>CFBundleIdentifier</key><string>dev.firecraft.firecraft</string>
+    <key>CFBundleExecutable</key><string>firecraft</string>
+    <key>CFBundleIconFile</key><string>FireCraft</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+    <key>CFBundleVersion</key><string>${VERSION}</string>
+    <key>LSMinimumSystemVersion</key><string>10.15</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.graphics-design</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSDesktopFolderUsageDescription</key><string>FireCraft opens and saves your files in the folders you choose.</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>FireCraft opens and saves your files in the folders you choose.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>FireCraft opens and saves your files in the folders you choose.</string>
+    <key>NSRemovableVolumesUsageDescription</key><string>FireCraft opens and saves your files on the drives you choose.</string>
+</dict>
+</plist>
+PLIST_EOF
+echo "==> signing (ad hoc)"
+xattr -cr "$APP"
+codesign --force --sign - "$APP/Contents/MacOS/firecraft-cli"
+codesign --force --sign - "$APP"
+echo "==> done: $APP"
+EOF_FRPKG
+}
+
 # BridgeCraft (jasonsutter87) has a packaging script of its own, but it needs rsvg-convert (Homebrew)
 # for the icon and writes macOS 11 into the Info.plist. This one builds the same two programs (the app
 # and bridgecraft-mcp, which an AI assistant connects to) and takes the icon from the finished PNG.
@@ -1088,7 +1157,7 @@ do_build() {
   # NoteCraft (from another maker) keeps its packaging in packaging/OSX; the others in packaging/macos.
   PKGDIR=packaging/macos
   if [ "$APP" = notecraft ]; then PKGDIR=packaging/OSX; fi
-  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ] || [ "$APP" = glyphcraft ] || [ "$APP" = lorecraft ] || [ "$APP" = bridgecraft ]; then PKGDIR=""; fi
+  if [ "$APP" = scriptcraft ] || [ "$APP" = albumcraft ] || [ "$APP" = glyphcraft ] || [ "$APP" = lorecraft ] || [ "$APP" = bridgecraft ] || [ "$APP" = firecraft ]; then PKGDIR=""; fi
   if [ "${CRAFT_PRIORITY:-}" = background ]; then say "Build priority: Background"; else say "Build priority: Standard"; fi
   BUILD_SCRIPT=""
   if [ -n "$PKGDIR" ]; then
@@ -1117,6 +1186,7 @@ do_build() {
       glyphcraft) write_glyphcraft_package_script ;;
       lorecraft) write_lorecraft_package_script ;;
       bridgecraft) write_bridgecraft_package_script ;;
+      firecraft) write_firecraft_package_script ;;
       *) write_scriptcraft_package_script ;;
     esac
   fi

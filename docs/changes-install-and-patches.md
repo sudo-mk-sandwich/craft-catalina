@@ -14,6 +14,12 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
 
+## 2026-12-29
+
+- New app: **FireCraft** ([aliasfoxkde/FireCraft](https://github.com/aliasfoxkde/FireCraft)). No source patch;
+  `install.sh` writes a package script that builds the editor in `app/` and assembles the app. Not tested on
+  Catalina yet.
+
 ## 2026-12-27
 
 - Faster: finding installed apps no longer starts several programs for every name it compares. With many apps in the

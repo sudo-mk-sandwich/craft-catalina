@@ -1,2 +1,3 @@
 albumcraft packaging/macos/Info.plist
 glyphcraft crear-app.command
+firecraft packaging/macos/make-iconset.swift
