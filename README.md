@@ -1,10 +1,20 @@
-# Craft apps for macOS 10.15 Catalina (unofficial)
+<div align="center">
+  <h1>Craft apps for macOS 10.15 Catalina (unofficial)</h1>
+  <p><strong>Build the Craft apps on your own Intel Mac</strong></p>
+  <p>
+    <a href="https://github.com/sudo-mk-sandwich/craft-catalina/releases/latest"><strong>Download Craftalina ↗</strong></a> ·
+    <a href="#install"><strong>Install</strong></a> ·
+    <a href="#status"><strong>Status</strong></a> ·
+    <a href="docs/changes-install-and-patches.md"><strong>History</strong></a> ·
+    <a href="https://github.com/sudo-mk-sandwich/craft-catalina/discussions/8"><strong>App wishes</strong></a>
+  </p>
+  <p>
+    <a href="https://github.com/sudo-mk-sandwich/craft-catalina/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/sudo-mk-sandwich/craft-catalina?label=release" /></a>
+    <img alt="Platform" src="https://img.shields.io/badge/macOS-10.15%20Catalina%20%7C%20Intel-555555?logo=apple&amp;logoColor=white" />
+  </p>
+</div>
 
-<p align="center">
-  <a href="#install"><b>Install</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="docs/changes-install-and-patches.md"><b>History</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="#status"><b>Status</b></a>
-</p>
+---
 
 Unofficial community project that builds the Craft apps from
 [storytold](https://github.com/storytold) for **macOS 10.15 Catalina on Intel Macs**. It is not
