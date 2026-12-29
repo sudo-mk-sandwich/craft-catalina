@@ -1,5 +1,11 @@
 # Craft apps for macOS 10.15 Catalina (unofficial)
 
+<p align="center">
+  <a href="#install"><b>Install</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="docs/changes-install-and-patches.md"><b>History</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="#status"><b>Status</b></a>
+</p>
+
 Unofficial community project that builds the Craft apps from
 [storytold](https://github.com/storytold) for **macOS 10.15 Catalina on Intel Macs**. It is not
 affiliated with or endorsed by the original authors. The apps are made by the ArtCraft team and
