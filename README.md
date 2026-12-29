@@ -8,10 +8,6 @@
     <a href="docs/changes-install-and-patches.md"><strong>History</strong></a> ·
     <a href="https://github.com/sudo-mk-sandwich/craft-catalina/discussions/8"><strong>App wishes</strong></a>
   </p>
-  <p>
-    <a href="https://github.com/sudo-mk-sandwich/craft-catalina/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/sudo-mk-sandwich/craft-catalina?label=release" /></a>
-    <img alt="Platform" src="https://img.shields.io/badge/macOS-10.15%20Catalina%20%7C%20Intel-555555?logo=apple&amp;logoColor=white" />
-  </p>
 </div>
 
 ---
