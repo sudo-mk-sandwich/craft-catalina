@@ -9,18 +9,20 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 | File | Used by | What it does |
 |---|---|---|
-| `patches/<app>.patch` | BridgeCraft, CADCraft, EffectCraft, LoopCraft, ProjectCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
+| `patches/<app>.patch` | BridgeCraft, CADCraft, EffectCraft, FireCraft, LoopCraft, ProjectCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
 | `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, DeckCraft, EffectCraft, FigCraft, LoopCraft, LoreCraft, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
 
 ## 2026-12-29
 
-- New app: **FireCraft** ([aliasfoxkde/FireCraft](https://github.com/aliasfoxkde/FireCraft)). No source patch;
+- New app: **FireCraft** ([aliasfoxkde/FireCraft](https://github.com/aliasfoxkde/FireCraft)). No source patch at first (see below);
   `install.sh` writes a package script that builds the editor in `app/` and assembles the app. Not tested on
   Catalina yet.
 - **FireCraft**: shortcuts, menus and hints use the Command key instead of Ctrl (done by the package script
   while building).
+- **FireCraft**: new patch `patches/firecraft.patch`. Cmd+Q closed the app without asking about unsaved changes,
+  because the default macOS menu handled it; the patch switches that menu off.
 
 ## 2026-12-27
 

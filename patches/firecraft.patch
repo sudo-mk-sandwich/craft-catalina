@@ -1,0 +1,45 @@
+diff --git a/app/Cargo.lock b/app/Cargo.lock
+index b2850cd..ea681a4 100644
+--- a/app/Cargo.lock
++++ b/app/Cargo.lock
+@@ -1340,6 +1340,7 @@ dependencies = [
+  "wasm-bindgen-futures",
+  "web-sys",
+  "windows 0.101.0",
++ "winit",
+ ]
+ 
+ [[package]]
+diff --git a/app/Cargo.toml b/app/Cargo.toml
+index 1c5bff5..8585ed9 100644
+--- a/app/Cargo.toml
++++ b/app/Cargo.toml
+@@ -48,6 +48,10 @@ engine = { version = "0.4.9", path = "../crates/engine" }
+ arboard = "3.7"
+ clipboard-rs = { version = "0.3.5", features = ["image"] }
+ 
++[target.'cfg(target_os = "macos")'.dependencies]
++# Only to switch off the default menu bar (see gui_main).
++winit = { version = "0.30", default-features = false }
++
+ [target.'cfg(windows)'.dependencies]
+ windows = { version = "0.101", features = [
+     "Win32_Foundation",
+diff --git a/app/src/lib.rs b/app/src/lib.rs
+index 5f72928..995f9a1 100644
+--- a/app/src/lib.rs
++++ b/app/src/lib.rs
+@@ -179,6 +179,13 @@ pub fn run_native() {
+         // A persisted size would override --size in screenshot mode, making
+         // every captured layout the last interactive window size.
+         persist_window: screenshot_path.is_none(),
++        // winit's default macOS menu quits on Cmd+Q without asking. Without it, Cmd+Q reaches
++        // FireCraft's own Quit command, which asks about unsaved changes.
++        #[cfg(target_os = "macos")]
++        event_loop_builder: Some(Box::new(|builder| {
++            use winit::platform::macos::EventLoopBuilderExtMacOS;
++            builder.with_default_menu(false);
++        })),
+         ..Default::default()
+     };
+ 
