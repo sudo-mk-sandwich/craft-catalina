@@ -29,7 +29,7 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## Tested
 
-Not tested on Catalina yet. Please report your results as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
+Builds and runs, basic tests; Cmd+Q asks about unsaved changes, quitting from the Dock menu does not. Please report problems as an [issue](https://github.com/sudo-mk-sandwich/craft-catalina/issues).
 
 ## Other Craft apps on Catalina
 
