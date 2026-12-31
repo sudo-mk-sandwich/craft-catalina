@@ -58,7 +58,7 @@ DESCR=(
   "Software exploration and creation (early alpha)"
   "Presentations"
   "Page layout and publishing"
-  "Hand-drawn diagrams and whiteboard, opens Excalidraw files (community app by Achyuth-c21)"
+  "Hand-drawn diagrams and whiteboard, opens Excalidraw files (community app by Achyuth-c21; currently not available)"
   "Motion graphics and VFX"
   "Interface design and prototyping"
   "Video editing"
@@ -376,6 +376,20 @@ valid_app() { # valid_app <name>
 bundle_of() { # bundle_of <app>: the finished .app of that app, if any
   # DrawCraft's folder is named per architecture (macos-package-x86_64).
   ls -d "$WORK/$1/target/macos-package/"*.app "$WORK/$1/target/macos-package-x86_64/"*.app 2>/dev/null | head -n 1 || true
+}
+
+# System frameworks that the programs in a finished app require and this macOS does not have. With an SDK
+# newer than 10.15 (Xcode 12) the build succeeds with such a framework, and the app then crashes at launch.
+missing_frameworks() { # missing_frameworks <bundle>
+  local f lib dir
+  for f in "$1"/Contents/MacOS/*; do
+    [ -f "$f" ] || continue
+    # LC_LOAD_DYLIB is a required library; weakly linked ones (LC_LOAD_WEAK_DYLIB) may be absent.
+    otool -l "$f" 2>/dev/null | awk '$1 == "cmd" {c = $2} $1 == "name" && c == "LC_LOAD_DYLIB" && $2 ~ /^\/System\/Library\/Frameworks\// {print $2}' || true
+  done | sort -u | while IFS= read -r lib; do
+    dir="${lib%%.framework/*}.framework"
+    [ -d "$dir" ] || printf '%s ' "${dir##*/}"
+  done
 }
 
 plist_version() { # plist_version <bundle>
@@ -1140,6 +1154,9 @@ do_build() {
   git clean -fdq -e /target
 
   REF="$(pick_ref)"
+  if [ -z "$REF" ] && [ "$APP" = drawcraft ]; then
+    die "DrawCraft is currently not available: its developer has removed the source code and the releases. An installed DrawCraft keeps working."
+  fi
   [ -n "$REF" ] || die "$APP has no release tag (v*) yet. Name a branch or tag yourself, for example: CRAFT_REF=main bash install.sh $APP"
   if git rev-parse -q --verify "refs/tags/$REF" >/dev/null; then
     git checkout -q --detach "refs/tags/$REF" || die "checkout of $REF failed"
@@ -1347,6 +1364,10 @@ do_build() {
   if [ -z "$OUT" ]; then OUT="$APPDIR"; fi
   DMG="$(find "$APPDIR" -maxdepth 4 -name '*-macos-x86_64.dmg' 2>/dev/null | head -n 1 || true)"
   BUNDLE="$(ls -d "$OUT"/*.app 2>/dev/null | head -n 1 || true)"
+  if [ -n "$BUNDLE" ]; then
+    MISSING="$(missing_frameworks "$BUNDLE")"
+    [ -z "$MISSING" ] || die "The finished app needs ${MISSING% }, which this macOS does not have, so it would not start. Please open an issue."
+  fi
   say "Done"
   echo "Build time: $(fmt_secs $((SECONDS - started)))"
   echo "App folder: $OUT"
