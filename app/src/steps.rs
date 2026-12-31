@@ -3,6 +3,10 @@
 
 use crate::i18n::Lang;
 
+/// The step Craftalina itself adds before the ones of install.sh, and its text without a connection.
+pub const FETCHING_SCRIPT: &str = "Getting the newest build script and patches";
+pub const FETCH_FAILED: &str = "No connection: building with the build script from last time";
+
 /// (English as install.sh prints it, German, Spanish). `{}` stands for a part that varies.
 const TEXTS: &[(&str, &str, &str)] = &[
     (
@@ -269,6 +273,16 @@ const TEXTS: &[(&str, &str, &str)] = &[
         "Could not move the new {} into place.",
         "Die neue Version von {} konnte nicht an ihren Platz verschoben werden.",
         "No se pudo colocar la nueva versión de {}.",
+    ),
+    (
+        "Getting the newest build script and patches",
+        "Neuestes Bauskript und Patches laden",
+        "Obtener el script de compilación y los parches más recientes",
+    ),
+    (
+        "No connection: building with the build script from last time",
+        "Keine Verbindung: Es wird mit dem Bauskript vom letzten Mal gebaut",
+        "Sin conexión: se compila con el script de la última vez",
     ),
     (
         "The finished app needs {}, which this macOS does not have, so it would not start. Please open an issue.",

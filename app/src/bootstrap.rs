@@ -48,6 +48,24 @@ fn bundled_script() -> Option<PathBuf> {
     p.is_file().then_some(p)
 }
 
+/// The folder that can be refreshed while the window is open: only the downloaded copy of a released
+/// app. None when the script comes from $CRAFT_SCRIPT, from the source tree, or from a git clone
+/// (install.sh updates that one itself).
+pub fn refreshable() -> Option<PathBuf> {
+    if std::env::var_os("CRAFT_SCRIPT").is_some() {
+        return None;
+    }
+    let in_bundle = std::env::current_exe().map(|e| is_bundle_exe(&e)).unwrap_or(false);
+    let dest = managed_dir()?;
+    (in_bundle && !dest.join(".git").exists()).then_some(dest)
+}
+
+/// Downloads the newest install.sh and patches/ into `dest` again, before a build. Waits much shorter
+/// than the download at the start: without a connection the build goes on with the copy that is there.
+pub fn refresh(dest: &Path) -> bool {
+    download_within(ARCHIVE_URL, dest, 20).is_ok()
+}
+
 /// Returns the install.sh to use. May take a few seconds (download), so call it off the UI thread.
 pub fn prepare() -> Option<PathBuf> {
     if let Ok(p) = std::env::var("CRAFT_SCRIPT") {
@@ -94,6 +112,10 @@ fn run(cmd: &mut Command) -> Result<(), String> {
 /// Downloads the archive at `url` and replaces `dest` with its content. On any error `dest` stays
 /// as it was.
 pub fn download(url: &str, dest: &Path) -> Result<(), String> {
+    download_within(url, dest, 90)
+}
+
+fn download_within(url: &str, dest: &Path, seconds: u32) -> Result<(), String> {
     let parent = dest.parent().ok_or("no parent folder")?;
     std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     let work = parent.join(".craftalina-download");
@@ -104,7 +126,9 @@ pub fn download(url: &str, dest: &Path) -> Result<(), String> {
 
     let result = (|| -> Result<(), String> {
         run(Command::new("/usr/bin/curl")
-            .args(["-fsSL", "--max-time", "90", "-o"])
+            .args(["-fsSL", "--connect-timeout", "8", "--max-time"])
+            .arg(seconds.to_string())
+            .arg("-o")
             .arg(&archive)
             .arg(url))?;
         run(Command::new("/usr/bin/tar")

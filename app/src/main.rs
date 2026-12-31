@@ -97,6 +97,10 @@ struct Builder {
     script: Option<PathBuf>,
     preparing: bool,
     prep_rx: Receiver<Option<PathBuf>>,
+    /// Set while the newest build script is fetched before a build; says whether that worked.
+    refresh_rx: Option<Receiver<bool>>,
+    /// The app that was selected while the list is loaded again.
+    reselect: Option<String>,
     ctx: egui::Context,
     tx: Sender<Event>,
     rx: Receiver<Event>,
@@ -182,6 +186,8 @@ impl Builder {
             script: None,
             preparing: true,
             prep_rx,
+            refresh_rx: None,
+            reselect: None,
             ctx: ctx.clone(),
             tx,
             rx,
@@ -376,12 +382,54 @@ impl Builder {
 
     fn start_build(&mut self, app: &str) {
         let mut state = BuildState::new(app);
-        state.pid = self.start_awake(TaskKind::Build, &["--machine", "--build", app], true);
+        match bootstrap::refreshable() {
+            // First the newest install.sh and patches, then the build (see poll_refresh).
+            Some(dest) => {
+                state.apply_line(&format!("@@STEP {}", steps::FETCHING_SCRIPT));
+                let (tx, rx) = channel();
+                let ctx = self.ctx.clone();
+                std::thread::spawn(move || {
+                    let _ = tx.send(bootstrap::refresh(&dest));
+                    ctx.request_repaint();
+                });
+                self.refresh_rx = Some(rx);
+            }
+            None => state.pid = self.start_awake(TaskKind::Build, &["--machine", "--build", app], true),
+        }
         self.build = Some(state);
         self.result = None;
         self.show_log = false;
         self.cancelled_notice = false;
         self.screen = Screen::Building;
+    }
+
+    /// Starts the build once the newest build script is there (or could not be fetched).
+    fn poll_refresh(&mut self) {
+        let Some(fresh) = self.refresh_rx.as_ref().and_then(|rx| rx.try_recv().ok()) else { return };
+        self.refresh_rx = None;
+        // The first start may have used the copy inside the app; from now on the downloaded one.
+        if fresh {
+            if let Some(dest) = bootstrap::refreshable() {
+                self.script = Some(dest.join("install.sh"));
+            }
+        }
+        let Some(app) = self.build.as_ref().map(|b| b.app.clone()) else { return };
+        let pid = self.start_awake(TaskKind::Build, &["--machine", "--build", &app], true);
+        if let Some(b) = self.build.as_mut() {
+            if !fresh {
+                if let Some(step) = b.steps.first_mut() {
+                    *step = steps::FETCH_FAILED.to_string();
+                }
+            }
+            b.pid = pid;
+        }
+        if fresh {
+            // The new script may know more apps.
+            self.reselect = self.selected.and_then(|i| self.apps.get(i)).map(|a| a.name.clone());
+            self.selected = None;
+            self.apps.clear();
+            self.start(TaskKind::ListApps, &["--list-apps"]);
+        }
     }
 
     fn pause_build(&mut self) {
@@ -429,6 +477,10 @@ impl Builder {
                     backend::terminate(pid);
                 }
             }
+        }
+        // Cancelled while the build script was still being fetched: nothing runs yet.
+        if self.refresh_rx.take().is_some() {
+            self.build_finished();
         }
     }
 
@@ -553,7 +605,11 @@ impl Builder {
                     TaskKind::InstallTools => {
                         self.next_poll = Some(Instant::now() + Duration::from_secs(4));
                     }
-                    TaskKind::ListApps => {}
+                    TaskKind::ListApps => {
+                        if let Some(name) = self.reselect.take() {
+                            self.selected = self.apps.iter().position(|a| a.name == name);
+                        }
+                    }
                     TaskKind::Installed => self.start_latest_lookup(),
                     TaskKind::Build => self.build_finished(),
                     TaskKind::Info => {}
@@ -1183,6 +1239,7 @@ impl eframe::App for Builder {
                 self.script_ready(script);
             }
         }
+        self.poll_refresh();
         self.drain_events();
         self.poll_tools();
         let l = self.lang;

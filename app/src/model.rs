@@ -95,7 +95,10 @@ impl BuildState {
         } else {
             let done = self.steps.len().saturating_sub(1) as f32;
             let sub = self.fetch.unwrap_or(0).min(100) as f32 / 100.0;
-            ((done + sub) / PREP_STEPS).min(1.0) * 0.5
+            // Craftalina's own step of fetching the newest build script comes on top.
+            let own = self.steps.first().is_some_and(|s| s == crate::steps::FETCHING_SCRIPT || s == crate::steps::FETCH_FAILED);
+            let total = PREP_STEPS + if own { 1.0 } else { 0.0 };
+            ((done + sub) / total).min(1.0) * 0.5
         }
     }
 
