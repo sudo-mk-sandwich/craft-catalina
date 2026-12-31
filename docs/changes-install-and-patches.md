@@ -18,6 +18,7 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 - New check after the build: if the finished app requires a system framework that this macOS does not have, the
   script stops with a message. Such an app would crash at launch; this happens with an SDK newer than 10.15.
+  The result of the check is written to the log file (`last-build-<app>.log`).
 - **DrawCraft** is currently not available: the source code and releases were removed upstream. The script says so.
 - **LightCraft**: new patch `patches/lightcraft.patch`. LightCraft 0.24.0 uses the file-dialog library `rfd` 0.18,
   which needs the framework UniformTypeIdentifiers from macOS 11; the patch uses 0.17.2

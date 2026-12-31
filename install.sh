@@ -1366,6 +1366,12 @@ do_build() {
   BUNDLE="$(ls -d "$OUT"/*.app 2>/dev/null | head -n 1 || true)"
   if [ -n "$BUNDLE" ]; then
     MISSING="$(missing_frameworks "$BUNDLE")"
+    # The result goes into the log file too, so that it is there when someone sends the log.
+    if [ -z "$MISSING" ]; then
+      echo "Framework check: ok" | tee -a "$LOG"
+    else
+      echo "Framework check: missing ${MISSING% }" | tee -a "$LOG"
+    fi
     [ -z "$MISSING" ] || die "The finished app needs ${MISSING% }, which this macOS does not have, so it would not start. Please open an issue."
   fi
   say "Done"
