@@ -16,6 +16,7 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 ## 2026-12-31
 
+- The script tells Craftalina which version it builds, for the headline of the build window.
 - New check after the build: if the finished app requires a system framework that this macOS does not have, the
   script stops with a message. Such an app would crash at launch; this happens with an SDK newer than 10.15.
   The result of the check is written to the log file (`last-build-<app>.log`).

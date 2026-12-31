@@ -637,6 +637,7 @@ impl Builder {
                     settings::save(&self.settings);
                 }
                 let mut r = ResultState::new(&app, &path);
+                r.version = b.version.clone();
                 r.took = took;
                 self.result = Some(r);
                 self.start(TaskKind::Info, &["--machine", "--info", &app]);
@@ -993,7 +994,7 @@ impl Builder {
         let l = self.lang;
         let Some(b) = self.build.as_ref() else { return };
         ui.separator();
-        ui.label(head(ui, i18n::building_title(l, &b.app)));
+        ui.label(head(ui, i18n::building_title(l, &b.app, &b.version)));
         ui.label(i18n::elapsed(l, &format_duration(b.elapsed())));
         if let Some(secs) = self.settings.last_builds.get(&b.app) {
             ui.label(RichText::new(i18n::last_build_took(l, &format_took(Duration::from_secs(*secs)))).weak());

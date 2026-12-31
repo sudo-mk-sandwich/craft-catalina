@@ -1166,6 +1166,8 @@ do_build() {
     die "ref not found: $REF"
   fi
   say "Building $APP at $REF ($(git log -1 --format=%h))"
+  # For Craftalina's headline: the version of a release tag, else the name of the branch.
+  if [ "$MACHINE" = 1 ]; then emit "VERSION ${REF#v}"; fi
   case "$PREVIEW" in
     *" $APP "*)
       if ! git tag --list 'v[0-9]*' | grep -v -- '-' | grep -q .; then

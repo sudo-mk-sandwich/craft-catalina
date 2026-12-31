@@ -420,7 +420,8 @@ fn description_es(name: &str) -> Option<&'static str> {
 
 // Texts with a value in them.
 
-pub fn building_title(l: Lang, app: &str) -> String {
+pub fn building_title(l: Lang, app: &str, version: &str) -> String {
+    let app = if version.is_empty() { app.to_string() } else { format!("{app} {version}") };
     match l {
         Lang::En => format!("Building {app}"),
         Lang::De => format!("{app} wird gebaut"),

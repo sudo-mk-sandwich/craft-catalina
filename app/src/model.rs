@@ -17,6 +17,8 @@ pub enum Status {
 
 pub struct BuildState {
     pub app: String,
+    /// The version being built, as install.sh reports it ("" until then).
+    pub version: String,
     pub steps: Vec<String>,
     pub log: VecDeque<String>,
     pub error: Option<String>,
@@ -51,6 +53,7 @@ impl BuildState {
     pub fn new(app: &str) -> Self {
         BuildState {
             app: app.to_string(),
+            version: String::new(),
             steps: Vec::new(),
             log: VecDeque::new(),
             error: None,
@@ -143,6 +146,7 @@ impl BuildState {
                 }
             }
             Some(("ERROR", rest)) => self.error = Some(rest.to_string()),
+            Some(("VERSION", rest)) => self.version = rest.trim().to_string(),
             Some(("KIND", rest)) => self.kind = Some(rest.to_string()),
             Some(("LOG", rest)) => self.log_path = Some(rest.to_string()),
             Some(("DONE", rest)) => self.done_path = Some(rest.to_string()),
@@ -231,7 +235,8 @@ impl ResultState {
     pub fn apply_line(&mut self, line: &str) {
         match parse_marker(line) {
             Some(("APP_PATH", rest)) => self.app_path = rest.to_string(),
-            Some(("BUILT_VERSION", rest)) => self.version = rest.to_string(),
+            // An empty answer keeps the version the build reported.
+            Some(("BUILT_VERSION", rest)) if !rest.trim().is_empty() => self.version = rest.to_string(),
             Some(("INSTALLED", rest)) => {
                 self.installed_path = rest.strip_prefix("yes ").map(|p| p.to_string());
             }
