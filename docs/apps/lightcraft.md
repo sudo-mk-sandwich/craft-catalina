@@ -18,7 +18,7 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-No change. The app is built unchanged from the official source code.
+`patches/lightcraft.patch`: LightCraft 0.24.0 uses the file-dialog library `rfd` 0.18, which needs a part of macOS 11 (UniformTypeIdentifiers). The patch uses version 0.17.2 instead.
 
 ## Tested
 

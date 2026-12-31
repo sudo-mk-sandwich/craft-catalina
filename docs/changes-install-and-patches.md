@@ -9,10 +9,17 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 
 | File | Used by | What it does |
 |---|---|---|
-| `patches/<app>.patch` | BridgeCraft, CADCraft, EffectCraft, FireCraft, LoopCraft, ProjectCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
+| `patches/<app>.patch` | BridgeCraft, CADCraft, EffectCraft, FireCraft, LightCraft, LoopCraft, MailCraft, ProjectCraft (PhotoCraft: removed) | Source patch, applied with `git apply` after the version change |
 | `patches/<app>.cargo-config.toml` | AlbumCraft, AniCraft, Craft Anything, DeckCraft, EffectCraft, FigCraft, LoopCraft, LoreCraft, PhotoCraft, SoundCraft, StencilCraft, VectorCraft | Linker settings copied to `.cargo/config.toml` of the app for the build |
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
+
+## 2026-12-31
+
+- **LightCraft**: new patch `patches/lightcraft.patch`. LightCraft 0.24.0 uses the file-dialog library `rfd` 0.18,
+  which needs the framework UniformTypeIdentifiers from macOS 11; the patch uses 0.17.2
+  ([#9](https://github.com/sudo-mk-sandwich/craft-catalina/issues/9)).
+- **MailCraft**: new patch `patches/mailcraft.patch`, the same change. MailCraft 0.19.0 uses `rfd` 0.18 too.
 
 ## 2026-12-29
 

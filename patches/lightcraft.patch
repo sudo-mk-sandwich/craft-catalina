@@ -1,0 +1,110 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 8573f550a..e9bbb6cf5 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1686,7 +1686,7 @@ dependencies = [
+  "objc2-app-kit 0.3.2",
+  "objc2-foundation 0.3.2",
+  "raw-window-handle",
+- "rfd 0.17.2",
++ "rfd",
+  "serde_json",
+  "zbus",
+ ]
+@@ -2149,7 +2149,7 @@ dependencies = [
+  "objc2-app-kit 0.3.2",
+  "objc2-core-foundation",
+  "objc2-core-graphics",
+- "rfd 0.17.2",
++ "rfd",
+  "serde",
+  "serde_json",
+  "sha2 0.10.9",
+@@ -5724,7 +5724,7 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+  "pollster 1.0.3",
+  "raw-window-handle",
+- "rfd 0.18.0",
++ "rfd",
+  "serde_json",
+  "sys-locale",
+  "thiserror 2.0.21",
+@@ -6909,7 +6909,6 @@ dependencies = [
+  "objc2-core-video",
+  "objc2-foundation 0.3.2",
+  "objc2-quartz-core 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+ ]
+ 
+ [[package]]
+@@ -7308,7 +7307,7 @@ dependencies = [
+  "objc2-link-presentation",
+  "objc2-quartz-core 0.2.2",
+  "objc2-symbols",
+- "objc2-uniform-type-identifiers 0.2.2",
++ "objc2-uniform-type-identifiers",
+  "objc2-user-notifications",
+ ]
+ 
+@@ -7336,16 +7335,6 @@ dependencies = [
+  "objc2-foundation 0.2.2",
+ ]
+ 
+-[[package]]
+-name = "objc2-uniform-type-identifiers"
+-version = "0.3.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7902ac02859fc1f7045f8b598c63f1ae0cc7efeaa06a9bc9f3d9a3c955974fa4"
+-dependencies = [
+- "objc2 0.6.5",
+- "objc2-foundation 0.3.2",
+-]
+-
+ [[package]]
+ name = "objc2-user-notifications"
+ version = "0.2.2"
+@@ -8445,31 +8434,6 @@ dependencies = [
+  "raw-window-handle",
+  "wasm-bindgen",
+  "wasm-bindgen-futures",
+- "web-sys",
+- "windows-sys 0.61.2",
+-]
+-
+-[[package]]
+-name = "rfd"
+-version = "0.18.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c4b9d4857b10297ffb0f64cae711e983a7aeaee561848d56d429d3858bd8ed93"
+-dependencies = [
+- "block2 0.6.2",
+- "dispatch2",
+- "js-sys",
+- "libc",
+- "log",
+- "objc2 0.6.5",
+- "objc2-app-kit 0.3.2",
+- "objc2-core-foundation",
+- "objc2-foundation 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+- "percent-encoding",
+- "pollster 1.0.3",
+- "raw-window-handle",
+- "wasm-bindgen",
+- "wasm-bindgen-futures",
+  "wayland-backend",
+  "wayland-client",
+  "wayland-protocols",
+diff --git a/Cargo.toml b/Cargo.toml
+index 3634c0501..1bd14661b 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -146,7 +146,7 @@ egui = { version = "0.37", default-features = false, features = ["default_fonts"
+ egui_extras = { version = "0.37", default-features = false }
+ eframe = { version = "0.37", default-features = false }
+ egui_kittest = "0.37"
+-rfd = "0.18"
++rfd = "0.17.2"
+ muda = { version = "0.22", default-features = false } # native menu bar (macOS: objc2/AppKit, pure Rust; no GTK)
+ # macOS: the profile of the screen showing the window (safe AppKit bindings; muda and wgpu use the same)
+ objc2 = { version = "0.6", default-features = false, features = ["std"] }

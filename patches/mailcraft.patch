@@ -1,0 +1,177 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 894c03f..83c7c91 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -293,7 +293,7 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+  "parking_lot",
+  "percent-encoding",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+  "wl-clipboard-rs",
+  "x11rb 0.13.2",
+ ]
+@@ -1927,7 +1927,7 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+  "parking_lot",
+  "percent-encoding",
+- "pollster",
++ "pollster 1.0.1",
+  "profiling",
+  "raw-window-handle",
+  "send_wrapper",
+@@ -2032,7 +2032,7 @@ dependencies = [
+  "kittest",
+  "log",
+  "open",
+- "pollster",
++ "pollster 1.0.1",
+  "serde",
+  "tempfile",
+  "toml 1.2.3+spec-1.1.0",
+@@ -2185,7 +2185,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
+ dependencies = [
+  "libc",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -4572,7 +4572,6 @@ dependencies = [
+  "objc2-core-video",
+  "objc2-foundation 0.3.2",
+  "objc2-quartz-core 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+ ]
+ 
+ [[package]]
+@@ -4859,7 +4858,7 @@ dependencies = [
+  "objc2-link-presentation",
+  "objc2-quartz-core 0.2.2",
+  "objc2-symbols",
+- "objc2-uniform-type-identifiers 0.2.2",
++ "objc2-uniform-type-identifiers",
+  "objc2-user-notifications 0.2.2",
+ ]
+ 
+@@ -4886,16 +4885,6 @@ dependencies = [
+  "objc2-foundation 0.2.2",
+ ]
+ 
+-[[package]]
+-name = "objc2-uniform-type-identifiers"
+-version = "0.3.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7902ac02859fc1f7045f8b598c63f1ae0cc7efeaa06a9bc9f3d9a3c955974fa4"
+-dependencies = [
+- "objc2 0.6.5",
+- "objc2-foundation 0.3.2",
+-]
+-
+ [[package]]
+ name = "objc2-user-notifications"
+ version = "0.2.2"
+@@ -5006,7 +4995,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
+ dependencies = [
+  "libc",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -5483,6 +5472,12 @@ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+ 
++[[package]]
++name = "pollster"
++version = "0.4.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
++
+ [[package]]
+ name = "pollster"
+ version = "1.0.1"
+@@ -6000,9 +5995,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "rfd"
+-version = "0.18.0"
++version = "0.17.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c4b9d4857b10297ffb0f64cae711e983a7aeaee561848d56d429d3858bd8ed93"
++checksum = "20dafead71c16a34e1ff357ddefc8afc11e7d51d6d2b9fbd07eaa48e3e540220"
+ dependencies = [
+  "block2 0.6.2",
+  "dispatch2",
+@@ -6013,9 +6008,8 @@ dependencies = [
+  "objc2-app-kit 0.3.2",
+  "objc2-core-foundation",
+  "objc2-foundation 0.3.2",
+- "objc2-uniform-type-identifiers 0.3.2",
+  "percent-encoding",
+- "pollster",
++ "pollster 0.4.0",
+  "raw-window-handle",
+  "wasm-bindgen",
+  "wasm-bindgen-futures",
+@@ -6167,7 +6161,7 @@ dependencies = [
+  "errno",
+  "libc",
+  "linux-raw-sys 0.12.1",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -6224,7 +6218,7 @@ dependencies = [
+  "security-framework",
+  "security-framework-sys",
+  "webpki-root-certs",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -7026,7 +7020,7 @@ dependencies = [
+  "getrandom 0.4.3",
+  "once_cell",
+  "rustix 1.1.6",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -8093,7 +8087,7 @@ version = "0.1.11"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+ dependencies = [
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -8619,7 +8613,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
+ dependencies = [
+  "cfg-if",
+- "windows-sys 0.59.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+diff --git a/Cargo.toml b/Cargo.toml
+index 95b9658..efd7d06 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -168,7 +168,7 @@ egui_kittest = "0.37"
+ skrifa = "0.50"
+ pdf-writer = "0.15"
+ subsetter = { version = "0.2.6", default-features = false }
+-rfd = "0.18"
++rfd = "0.17.2"
+ arboard = { version = "3.7", default-features = false }
+ 
+ [workspace.lints.rust]

@@ -18,7 +18,9 @@ Without Craftalina you can also use `install.sh` from Terminal; see the main REA
 
 ## What is changed for Catalina
 
-No change. The app is built unchanged from the source code of [UCS-Care-Group/mailcraft](https://github.com/UCS-Care-Group/mailcraft) (not made by the storytold account).
+The app is built from the source code of [UCS-Care-Group/mailcraft](https://github.com/UCS-Care-Group/mailcraft) (not made by the storytold account).
+
+`patches/mailcraft.patch`: MailCraft 0.19.0 uses the file-dialog library `rfd` 0.18, which needs a part of macOS 11 (UniformTypeIdentifiers). The patch uses version 0.17.2 instead.
 
 ## Tested
 
