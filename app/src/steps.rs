@@ -285,6 +285,16 @@ const TEXTS: &[(&str, &str, &str)] = &[
         "Sin conexión: se compila con el script de la última vez",
     ),
     (
+        "Could not update Rust: using the installed version",
+        "Rust konnte nicht aktualisiert werden: Die installierte Version wird verwendet",
+        "No se pudo actualizar Rust: se usa la versión instalada",
+    ),
+    (
+        "Could not fetch the newest source code: building what is already there",
+        "Der neueste Quellcode konnte nicht geladen werden: Es wird der vorhandene Stand gebaut",
+        "No se pudo descargar el código más reciente: se compila el que ya hay",
+    ),
+    (
         "The finished app needs {}, which this macOS does not have, so it would not start. Please open an issue.",
         "Die fertige App braucht {}, das es in diesem macOS nicht gibt. Sie würde deshalb nicht starten. Bitte ein Issue öffnen.",
         "La app compilada necesita {}, que no existe en este macOS, así que no se abriría. Abre una incidencia.",

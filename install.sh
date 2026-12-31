@@ -204,8 +204,14 @@ ensure_rust() {
     command -v cargo >/dev/null 2>&1 || die "cargo was not found after the installation. Open a new Terminal window and run this script again."
   fi
   say "Updating Rust and adding the Intel target"
-  rustup update stable || die "rustup update failed"
-  rustup target add x86_64-apple-darwin || die "adding the Intel target failed"
+  # Without a connection the build goes on with the Rust that is installed.
+  if ! rustup update stable; then
+    rustup run stable rustc --version >/dev/null 2>&1 || die "rustup update failed"
+    say "Could not update Rust: using the installed version"
+  fi
+  rustup target add x86_64-apple-darwin ||
+    rustup target list --toolchain stable --installed 2>/dev/null | grep -q '^x86_64-apple-darwin$' ||
+    die "adding the Intel target failed"
 }
 
 # ---- NoteCraft's build tools -------------------------------------------------------------------
@@ -893,7 +899,7 @@ export CARGO_TARGET_DIR="$PWD/target"
 # FireCraft pins its Rust version (rust-toolchain.toml); make sure that version is installed.
 if [ -f rust-toolchain.toml ]; then
   echo "==> installing the Rust version that FireCraft pins (rust-toolchain.toml)"
-  rustup toolchain install
+  rustup toolchain install || rustc --version # without a connection: it may be installed already
   rustup target add x86_64-apple-darwin
 fi
 # FireCraft is written for the Ctrl key. Use the Command key and name it in menus and hints. (install.sh
@@ -1152,7 +1158,8 @@ do_build() {
   sync_repo "$APP"
   APPDIR="$WORK/$APP"
   cd "$APPDIR"
-  git fetch --tags --force origin || die "git fetch failed"
+  # Without a connection an earlier download of the source code is built again.
+  git fetch --tags --force origin || say "Could not fetch the newest source code: building what is already there"
   # The build folder belongs to this script: discard changes from an earlier run (build output in
   # target/ is kept so later builds stay fast).
   git reset --hard -q
@@ -1283,13 +1290,13 @@ do_build() {
     # The app pins its Rust version (rust-toolchain.toml); make sure that version is installed.
     if [ -f rust-toolchain.toml ]; then
       say "Installing the Rust version that NoteCraft pins (rust-toolchain.toml)"
-      rustup toolchain install || die "Installing the pinned Rust version failed."
+      rustup toolchain install || rustc --version || die "Installing the pinned Rust version failed."
     fi
   elif [ "$APP" = pubcraft ]; then
     # PubCraft pins its Rust version (rust-toolchain.toml); make sure that version is installed.
     if [ -f rust-toolchain.toml ]; then
       say "Installing the Rust version that PubCraft pins (rust-toolchain.toml)"
-      rustup toolchain install || die "Installing the pinned Rust version failed."
+      rustup toolchain install || rustc --version || die "Installing the pinned Rust version failed."
     fi
     trim_package_script "$PKGDIR/package.sh"
   elif [ -n "$PKGDIR" ]; then
