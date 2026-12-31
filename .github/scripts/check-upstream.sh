@@ -8,6 +8,10 @@
 #   2. An app that is built from the main branch (the PREVIEW list in install.sh) gets a stable
 #      release tag (v1.2.3, without a suffix). Then it can leave the PREVIEW list.
 #
+#   3. The version install.sh would build uses a library that is known to fail on Catalina (see TRIGGERS
+#      below), and there is no patch for it in patches/ yet.
+#   4. An app that is built from a release tag has none any more.
+#
 # The apps, their repositories and the lists are read from install.sh, so nothing needs to be kept
 # in sync here. Known macOS packaging files are listed in .github/upstream-baseline.txt; only new
 # ones are reported.
@@ -95,6 +99,59 @@ To do: remove \`$app\` from the PREVIEW list in install.sh, take the sentence ab
 
 (Opened by the weekly upstream check.)"
   fi
+done
+
+# Known recurring causes. "crate version-prefix": when Cargo.lock of the version install.sh builds has it,
+# covered() must say that patches/ handles it. A new recurring cause gets a line here and in covered().
+TRIGGERS="rfd 0.18.
+cpal 0.18."
+
+covered() { # covered <app> <crate>
+  case "$2" in
+    rfd) # file dialogs need UniformTypeIdentifiers (macOS 11): pinned back by a patch, or replaced by a placeholder
+      grep -q 'rfd' "patches/$1.patch" 2>/dev/null || grep -q 'UniformTypeIdentifiers' "patches/$1.stub-frameworks" 2>/dev/null ;;
+    cpal) # system-audio capture needs macOS 14.2: linker setting or replacement functions
+      grep -qs 'AudioHardware' "patches/$1.cargo-config.toml" "patches/$1.shim.c" ;;
+  esac
+}
+
+all_apps() { sed -n 's/^APPS=(\(.*\))$/\1/p' "$INSTALL" | tr ' ' '\n' | grep .; }
+
+for app in $(all_apps); do
+  r="$(repo_of "$app")"
+  # the same choice as install.sh: the newest stable tag, else (and for PREVIEW apps) the main branch
+  ref="$(git ls-remote --tags --refs "https://github.com/$r.git" 'v[0-9]*' 2>/dev/null | sed 's|.*refs/tags/||' | grep -v -- '-' | sort -V | tail -n 1)"
+  if [ -z "$ref" ] && ! preview_apps | grep -qx "$app"; then
+    # install.sh stops for such an app, so this needs a look (the tags or the source may be gone)
+    if git ls-remote "https://github.com/$r.git" HEAD >/dev/null 2>&1; then
+      report "Upstream: $app has no release tag any more" \
+"[$r](https://github.com/$r) has no \`v*\` tag, and **$app** is not on the PREVIEW list, so install.sh cannot build it for new users. Please look at what happened upstream (tags removed, source code moved, license changed).
+
+(Opened by the weekly upstream check.)"
+    else
+      echo "warning: could not read $r"
+    fi
+    continue
+  fi
+  if [ -z "$ref" ] || preview_apps | grep -qx "$app"; then ref=HEAD; fi
+  lockfile=Cargo.lock
+  if [ "$app" = firecraft ]; then lockfile=app/Cargo.lock; fi # install.sh builds the tree in app/
+  if ! lock="$(curl -sfL "https://raw.githubusercontent.com/$r/$ref/$lockfile")"; then
+    echo "warning: could not read $lockfile of $r ($ref)"; continue
+  fi
+  while read -r crate prefix; do
+    found="$(printf '%s\n' "$lock" | awk -v n="$crate" -v p="$prefix" '
+      $0 == "name = \"" n "\"" { getline; v = $3; gsub(/"/, "", v); if (index(v, p) == 1) { print v; exit } }')"
+    if [ -z "$found" ] || covered "$app" "$crate"; then continue; fi
+    report "Upstream: $app may need a patch for $crate ${prefix%.}" \
+"The version of **$app** that install.sh builds ([$r](https://github.com/$r), \`$ref\`) uses \`$crate\` $found. That library needs a newer macOS than 10.15, and patches/ has nothing for it yet.
+
+Please build the app on Catalina. With an SDK newer than 10.15 the build can succeed and the app then crashes at launch. It can be a false alarm when only another platform uses the library; then close this issue (it is not opened again).
+
+Compare the existing patches for other apps in patches/.
+
+(Opened by the weekly upstream check.)"
+  done <<< "$TRIGGERS"
 done
 
 exit "$PROBLEMS"
