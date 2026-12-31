@@ -1,14 +1,10 @@
 # DrawCraft on macOS 10.15 Catalina (Intel)
 
-Source code: [Achyuth-c21/drawcraft](https://github.com/Achyuth-c21/drawcraft)
+Source code: [Achyuth-c21/drawcraft-old](https://github.com/Achyuth-c21/drawcraft-old) (this is the app described here; the developer moved it there, and the repository `drawcraft` now holds a new design that is not implemented yet)
 
 Made by [Achyuth-c21](https://github.com/Achyuth-c21) (not the storytold account). License: MIT.
 
 DrawCraft is a hand-drawn diagramming app (a whiteboard in the style of Excalidraw) that opens and saves `.drawcraft` and `.excalidraw` files and exports PNG and SVG, a community app in the style of the Craft apps. Officially it targets macOS 11 or newer. This page explains how to get DrawCraft running on **macOS 10.15 Catalina** on an Intel Mac. It is part of the unofficial [Craft apps for Catalina](../../README.md) project and is not affiliated with its developer.
-
-## Currently not available
-
-Since the end of December 2026 the source code and the releases are no longer in the developer's repository. According to its README a new design is finished and the implementation has not started yet; the new version is announced under the PolyForm Noncommercial license. So DrawCraft cannot be built at the moment. An installed DrawCraft keeps working, and a build folder from an earlier build can still be used. The rest of this page describes the version that was available before.
 
 ## Install
 

@@ -21,7 +21,7 @@ pub fn repo_slug(app: &str) -> String {
         "pubcraft" => "AlienTechSoftware/pubcraft".to_string(),
         "albumcraft" => "kbarni/AlbumCraft".to_string(),
         "scriptcraft" => "NoJuanNobody/scriptcraft".to_string(),
-        "drawcraft" => "Achyuth-c21/drawcraft".to_string(),
+        "drawcraft" => "Achyuth-c21/drawcraft-old".to_string(),
         "glyphcraft" => "Mapa404/glyphcraft".to_string(),
         "lorecraft" => "dcore-labs/LoreCraft".to_string(),
         "projectcraft" => "UCSLabs/projectcraft".to_string(),

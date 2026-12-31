@@ -290,11 +290,6 @@ const TEXTS: &[(&str, &str, &str)] = &[
         "La app compilada necesita {}, que no existe en este macOS, así que no se abriría. Abre una incidencia.",
     ),
     (
-        "DrawCraft is currently not available: its developer has removed the source code and the releases. An installed DrawCraft keeps working.",
-        "DrawCraft ist zurzeit nicht verfügbar: Der Entwickler hat den Quellcode und die Releases entfernt. Ein installiertes DrawCraft funktioniert weiter.",
-        "DrawCraft no está disponible por ahora: su desarrollador ha retirado el código fuente y las versiones. Un DrawCraft ya instalado sigue funcionando.",
-    ),
-    (
         "{} has no release tag (v*) yet. Name a branch or tag yourself, for example: {}",
         "{} hat noch keinen Release-Tag (v*). Bitte selbst einen Branch oder Tag angeben, zum Beispiel: {}",
         "{} todavía no tiene una etiqueta de versión (v*). Indica tú una rama o etiqueta, por ejemplo: {}",

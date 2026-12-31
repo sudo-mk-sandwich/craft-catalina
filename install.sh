@@ -58,7 +58,7 @@ DESCR=(
   "Software exploration and creation (early alpha)"
   "Presentations"
   "Page layout and publishing"
-  "Hand-drawn diagrams and whiteboard, opens Excalidraw files (community app by Achyuth-c21; currently not available)"
+  "Hand-drawn diagrams and whiteboard, opens Excalidraw files (community app by Achyuth-c21)"
   "Motion graphics and VFX"
   "Interface design and prototyping"
   "Video editing"
@@ -273,7 +273,7 @@ repo_url() { # repo_url <name>: three apps of the suite live outside the storyto
     bridgecraft) printf '%s' "${CRAFT_BRIDGECRAFT_URL:-https://github.com/jasonsutter87/bridgecraft.git}" ;;
     lorecraft) printf '%s' "${CRAFT_LORECRAFT_URL:-https://github.com/dcore-labs/LoreCraft.git}" ;;
     glyphcraft) printf '%s' "${CRAFT_GLYPHCRAFT_URL:-https://github.com/Mapa404/glyphcraft.git}" ;;
-    drawcraft) printf '%s' "${CRAFT_DRAWCRAFT_URL:-https://github.com/Achyuth-c21/drawcraft.git}" ;;
+    drawcraft) printf '%s' "${CRAFT_DRAWCRAFT_URL:-https://github.com/Achyuth-c21/drawcraft-old.git}" ;;
     projectcraft) printf '%s' "${CRAFT_PROJECTCRAFT_URL:-https://github.com/UCSLabs/projectcraft.git}" ;;
     pubcraft) printf '%s' "${CRAFT_PUBCRAFT_URL:-https://github.com/AlienTechSoftware/pubcraft.git}" ;;
     albumcraft) printf '%s' "${CRAFT_ALBUMCRAFT_URL:-https://github.com/kbarni/AlbumCraft.git}" ;;
@@ -298,6 +298,11 @@ sync_repo() { # sync_repo <name>  (clone or update, no checkout of a tag)
     else
       git clone "$url" "$WORK/$name" || die "cloning $url failed. Is the repository name right, and is the network up?"
     fi
+  elif [ "$name" = drawcraft ]; then
+    # DrawCraft moved to drawcraft-old; a folder from an earlier build still points to the old address.
+    case "$(git -C "$WORK/$name" remote get-url origin 2>/dev/null || true)" in
+      */Achyuth-c21/drawcraft | */Achyuth-c21/drawcraft.git) git -C "$WORK/$name" remote set-url origin "$url" ;;
+    esac
   fi
 }
 
@@ -1154,9 +1159,6 @@ do_build() {
   git clean -fdq -e /target
 
   REF="$(pick_ref)"
-  if [ -z "$REF" ] && [ "$APP" = drawcraft ]; then
-    die "DrawCraft is currently not available: its developer has removed the source code and the releases. An installed DrawCraft keeps working."
-  fi
   [ -n "$REF" ] || die "$APP has no release tag (v*) yet. Name a branch or tag yourself, for example: CRAFT_REF=main bash install.sh $APP"
   if git rev-parse -q --verify "refs/tags/$REF" >/dev/null; then
     git checkout -q --detach "refs/tags/$REF" || die "checkout of $REF failed"
