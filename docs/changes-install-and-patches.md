@@ -14,6 +14,11 @@ pages in [`docs/apps/`](apps/). Craftalina has its own release notes under
 | `patches/<app>.shim.c` | AlbumCraft, Craft Anything, PhotoCraft, StencilCraft, VectorCraft | Small C file with replacements for system functions that Catalina does not have |
 | `patches/<app>.stub-frameworks` | Craft Anything, StencilCraft | Empty placeholders for frameworks that only the linker wants to see |
 
+## 2027-01-01
+
+- **ProjectCraft** has a stable release now (v0.1.0) and is built from it instead of the main branch. The patch
+  stays and applies to the release.
+
 ## 2026-12-31
 
 - Without a connection an app that was built before can be built again: if updating Rust or fetching the source
